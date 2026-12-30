@@ -1,0 +1,2823 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%239e2b25'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Songti SC,STSong,SimSun,serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%E5%A5%87%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%239e2b25'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Songti SC,STSong,SimSun,serif' font-weight='700' fill='%23ffffff' text-anchor='middle'%3E%E5%A5%87%3C/text%3E%3C/svg%3E">
+<title>奇门遁甲排盘</title>
+<script>
+try{var _st=JSON.parse(localStorage.getItem("qimen_settings_v2")||"{}");
+var _th=_st.theme||"system";
+if(_th==="system")_th=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+document.documentElement.dataset.theme=_th;}catch(e){document.documentElement.dataset.theme="light"}
+</script>
+<style>
+  :root{
+    --bg:#f4f1ea; --panel:#fffdf8; --panel2:#faf7ef; --ink:#20241f; --muted:#6b6f66;
+    --line:#e3ddd0; --accent:#9e2b25; --accent-bg:#9e2b25; --accent-bg-hover:#87231e;
+    --accent-soft:#f6e8e4; --accent-line:#e5c9c2;
+    --blue:#23404d; --blue-bg:#23404d; --blue-soft:#e6edf0;
+    --good:#9e2b25; --bad:#2e5e4e; --bad-soft:#eef4f1; --bad-line:#bcd2c8;
+    --warn:#9a6a1a; --warn-line:#ddc391; --input:#ffffff; --cell-top:#fffefa;
+    --hover-line:#c9bfa8; --radius:14px;
+    --analysis-size:15px; --analysis-lh:1.95; --analysis-weight:400; --font-scale:1;
+    --analysis-font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --shadow:0 10px 30px rgba(60,50,30,.10),0 2px 6px rgba(60,50,30,.06);
+  }
+  /* 深色=灰色护眼：中性深灰底、面板稍亮一档、柔和灰白字，不用纯黑高对比 */
+  html[data-theme="dark"]{
+    --bg:#2b2e33; --panel:#34383f; --panel2:#3a3f46; --ink:#e3e6ea; --muted:#aeb4bc;
+    --line:#4a4f57; --accent:#e08a7c; --accent-bg:#9c463e; --accent-bg-hover:#a95047;
+    --accent-soft:#4c3a38; --accent-line:#7a5a54;
+    --blue:#a9c6d4; --blue-bg:#3d5a68; --blue-soft:#39444c;
+    --good:#e08a7c; --bad:#93bfa8; --bad-soft:#39463f; --bad-line:#5d7266;
+    --warn:#d9b877; --warn-line:#7d6c48; --input:#3a3f46; --cell-top:#383d44;
+    --hover-line:#5d646e;
+    --shadow:0 10px 30px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.20);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:14px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,select,input{font:inherit;color:inherit}
+  .window{height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;flex-direction:column;max-width:1440px;margin:0 auto}
+  /* 顶栏 */
+  .topbar{flex:none;display:flex;align-items:center;gap:14px;padding:10px 16px 8px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Songti SC","STSong","SimSun",serif;
+    font-size:19px;font-weight:700;letter-spacing:3px;color:var(--blue)}
+  .brand .seal{width:30px;height:30px;border-radius:7px;background:var(--accent-bg);color:#fff;
+    display:grid;place-items:center;font-size:16px;letter-spacing:0;box-shadow:var(--shadow)}
+  .menubar{display:flex;gap:2px;position:relative;z-index:40;flex-wrap:wrap}
+  .menu{position:relative}
+  .menu>button{background:none;border:none;padding:7px 12px;border-radius:9px;cursor:pointer;min-height:36px;color:var(--ink);
+    display:inline-flex;align-items:center;gap:7px}
+  .menu>button svg{width:16px;height:16px;flex:none}
+  .menu>button:hover,.menu.open>button{background:var(--blue-soft);color:var(--blue)}
+  .dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:258px;max-height:78dvh;overflow-y:auto;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;z-index:50}
+  .menu.open .dropdown{display:block}
+  .dropdown button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;border-radius:8px;
+    padding:8px 14px 8px 10px;cursor:pointer;min-height:38px;white-space:nowrap;color:var(--ink)}
+  .dropdown button:hover{background:var(--accent-soft)}
+  .dropdown button svg{width:16px;height:16px;flex:none;color:var(--muted)}
+  .dropdown button:hover svg{color:var(--accent)}
+  .dropdown button .ck{width:14px;flex:none;text-align:center;color:var(--accent);font-weight:700}
+  .dropdown hr{border:none;border-top:1px solid var(--line);margin:5px 8px}
+  .status{margin-left:auto;background:var(--blue-bg);color:#f3efe4;border-radius:999px;
+    padding:6px 16px;font-size:13px;letter-spacing:1px;white-space:nowrap}
+  /* 主区 */
+  .main{flex:1;display:flex;gap:14px;min-height:0;padding:4px 16px 12px}
+  .records{width:218px;flex:none;display:flex;flex-direction:column;background:var(--panel);
+    border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-height:0;overflow:hidden}
+  .records .rhead{display:flex;gap:8px;padding:12px 14px 9px;border-bottom:1px solid var(--line);
+    font-weight:700;color:var(--blue);letter-spacing:1px}
+  .records .rhead span:first-child{width:66px;flex:none}
+  .rlist{flex:1;overflow-y:auto;min-height:44px;padding:6px}
+  .rlist .empty{padding:12px 8px;color:var(--muted);line-height:1.8;font-size:13px}
+  .ritem{display:flex;gap:8px;padding:8px 9px;cursor:pointer;border-radius:9px;white-space:nowrap;
+    overflow:hidden;min-height:38px;align-items:center}
+  .ritem .rname{width:66px;flex:none;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  .ritem .rdate{color:var(--muted);overflow:hidden;text-overflow:ellipsis;font-size:13px}
+  .ritem:hover{background:var(--panel2)}
+  .ritem.sel{background:var(--accent-soft);color:var(--accent)}
+  .ritem.sel .rdate{color:var(--accent)}
+  .rfoot{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+  .btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 16px;
+    cursor:pointer;min-height:38px;transition:background .15s,border-color .15s}
+  .btn:hover{border-color:var(--hover-line);background:var(--panel2)}
+  .btn.primary{background:var(--accent-bg);border-color:var(--accent-bg);color:#fff;font-weight:700;
+    padding:7px 30px;font-size:15px;letter-spacing:4px}
+  .btn.primary:hover{background:var(--accent-bg-hover)}
+  .btn.blue{background:var(--blue-bg);border-color:var(--blue-bg);color:#fff;font-weight:600}
+  .rfoot .btn{flex:1;padding:7px 4px}
+  .right{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;gap:10px}
+  .tabs{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+  .tab{background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 24px;
+    cursor:pointer;min-height:40px;font-size:15px;letter-spacing:2px;color:var(--muted)}
+  .tab:hover{color:var(--blue);border-color:var(--hover-line)}
+  .tab.on{background:var(--blue-bg);border-color:var(--blue-bg);color:#fff;font-weight:700;box-shadow:var(--shadow)}
+  .work{flex:1;display:flex;gap:12px;min-height:0}
+  .catrail{width:74px;flex:none;display:flex;flex-direction:column;gap:8px;padding:2px 4px 2px 0;
+    min-height:0;overflow-y:auto;scrollbar-width:thin}
+  .cat{width:66px;height:66px;flex:none;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;cursor:pointer;padding:7px 2px 5px;font-size:13px;letter-spacing:2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);
+    transition:border-color .15s,background .15s,color .15s}
+  .cat svg{width:25px;height:25px;flex:none}
+  .cat:hover{border-color:var(--accent);color:var(--accent)}
+  .cat.on{background:var(--accent-soft);color:var(--accent);font-weight:700;border-color:var(--accent)}
+  .themebtn{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+  .themebtn:hover{border-color:var(--accent);color:var(--accent)}
+  .themebtn svg{width:21px;height:21px}
+  .themebtn .icon-sun{display:none}
+  html[data-theme="dark"] .themebtn .icon-sun{display:block}
+  html[data-theme="dark"] .themebtn .icon-moon{display:none}
+  .setrow{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .setrow:last-child{border-bottom:none}
+  .setrow .sl{width:150px;flex:none;color:var(--muted)}
+  .setrow select{border:1px solid var(--line);border-radius:9px;background:var(--input);color:var(--ink);padding:6px 8px;min-height:38px}
+  .setrow label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:36px}
+  .setrow .snote{color:var(--muted);font-size:13px}
+  .setrow input[type="range"]{width:190px;accent-color:var(--accent-bg);min-height:36px}
+  .sethead{font-family:"Songti SC","STSong","SimSun",serif;color:var(--accent);font-weight:700;
+    letter-spacing:2px;margin:16px 0 4px;font-size:16px}
+  .sethead:first-child{margin-top:0}
+  .fontpreview{border:1px dashed var(--line);border-radius:12px;padding:12px 16px;margin:8px 0 2px;background:var(--panel2)}
+  .pane{flex:1;min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto}
+  /* 分析 */
+  .analysis{padding:22px 30px 34px;line-height:var(--analysis-lh);font-size:var(--analysis-size);
+    font-family:var(--analysis-font);font-weight:var(--analysis-weight);max-width:920px;margin:0 auto}
+  .analysis p{margin:0 0 5px}
+  .analysis .atitle{font-family:"Songti SC","STSong","SimSun",serif;font-size:23px;font-weight:700;
+    text-align:center;letter-spacing:6px;color:var(--blue);margin-bottom:2px}
+  .analysis .asub{text-align:center;color:var(--muted);margin-bottom:16px}
+  .analysis .ahead{font-family:"Songti SC","STSong","SimSun",serif;color:var(--accent);font-weight:700;
+    font-size:17px;letter-spacing:2px;margin:22px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+  .analysis .good{color:var(--good);font-weight:600}
+  .analysis .bad{color:var(--bad);font-weight:600}
+  .analysis .warn{color:var(--warn);font-weight:600}
+  .analysis .dim{color:var(--muted);font-size:13px}
+  .analysis .signature{text-align:right;color:var(--muted);margin:0}
+  .analysis .signature-sep{text-align:right;color:var(--muted);margin:18px 0 6px;letter-spacing:2px}
+  .boardsig{max-width:780px;margin:22px auto 0;text-align:right;color:var(--muted);line-height:1.9}
+  .setrow input[type="text"],.setrow input[type="tel"]{border:1px solid var(--line);border-radius:9px;
+    background:var(--input);color:var(--ink);padding:6px 10px;min-height:38px;width:200px;max-width:60vw}
+  .analysis .meta{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin-bottom:6px}
+  .analysis .meta p{margin:0}
+  .analysis pre.ascii{font-family:"SF Mono",Consolas,"Courier New",monospace;font-size:13px;line-height:1.55;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 10px;
+    overflow-x:auto;text-align:center;white-space:pre}
+  /* 盘面 */
+  .boardwrap{padding:22px 18px 28px}
+  .boardinfo{text-align:center;line-height:2;margin-bottom:16px}
+  .boardinfo b{font-family:"Songti SC","STSong","SimSun",serif;font-size:24px;letter-spacing:4px;color:var(--blue)}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:780px;margin:0 auto}
+  .cell{border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-height:142px;position:relative;
+    display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,var(--cell-top),var(--panel2))}
+  .cell .crow1{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .cell .god{font-size:calc(16px*var(--font-scale));font-weight:700;color:var(--blue);letter-spacing:2px}
+  .cell .pal{color:var(--muted);font-size:12px;white-space:nowrap}
+  .cell .star{font-size:calc(19px*var(--font-scale));font-weight:700;font-family:"Songti SC","STSong","SimSun",serif;letter-spacing:2px}
+  .cell .door{font-size:calc(19px*var(--font-scale));font-weight:700;font-family:"Songti SC","STSong","SimSun",serif;letter-spacing:2px}
+  .cell .door.ji{color:var(--accent)} .cell .door.xiong{color:var(--bad)}
+  .cell .gans{font-size:calc(15px*var(--font-scale));color:var(--muted)}
+  .cell .gans .tg{color:var(--accent);font-weight:700;font-size:17px}
+  .cell .gans .dg{color:var(--ink);font-weight:600;font-size:17px}
+  .cell .marks{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+  .mark{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;background:var(--input);line-height:1.7}
+  .mark.fu{background:var(--accent-bg);color:#fff;border-color:var(--accent-bg);font-weight:700}
+  .mark.shi{background:var(--blue-bg);color:#fff;border-color:var(--blue-bg);font-weight:700}
+  .mark.kong{color:var(--muted);border-style:dashed}
+  .mark.ma{color:var(--warn);border-color:var(--warn-line);font-weight:700}
+  .mark.ji{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+  .mark.xiong{color:var(--bad);border-color:var(--bad-line);background:var(--bad-soft)}
+  .cell.isfu{box-shadow:inset 0 0 0 2px var(--accent)}
+  .cell.isshi{box-shadow:inset 0 0 0 2px var(--blue)}
+  .cell.isfu.isshi{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 5px var(--blue)}
+  .cell.center{align-items:center;justify-content:center;text-align:center;background:var(--blue-soft)}
+  .cell.center .big{font-size:24px;font-weight:700;font-family:"Songti SC","STSong","SimSun",serif;letter-spacing:4px;color:var(--blue)}
+  .boardnote{max-width:780px;margin:16px auto 0;color:var(--muted);line-height:1.9;font-size:calc(13px*var(--font-scale))}
+  /* 选择/查找结果 */
+  .selwrap{padding:22px 28px 34px;max-width:920px;margin:0 auto;line-height:var(--analysis-lh);font-size:var(--analysis-size);font-family:var(--analysis-font)}
+  .selwrap h3{font-family:"Songti SC","STSong","SimSun",serif;color:var(--blue);letter-spacing:3px;margin:4px 0 12px;font-size:19px}
+  .result{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:12px 16px;margin:0 0 10px;cursor:pointer;line-height:1.8}
+  .result:hover{border-color:var(--accent)}
+  .result b{color:var(--accent)}
+  .result .hits{color:var(--muted);font-size:13px}
+  table.mijue{width:100%;border-collapse:collapse;margin:10px 0 16px}
+  table.mijue th,table.mijue td{border:1px solid var(--line);padding:8px 10px;text-align:left;line-height:1.7}
+  table.mijue th{background:var(--panel2);color:var(--blue)}
+  table.mijue tr.lucky td{background:var(--accent-soft)}
+  /* 底部栏 */
+  .bottombar{flex:none;margin:0 16px 14px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px;display:flex;flex-direction:column;gap:9px}
+  .brow{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px}
+  .brow label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--muted)}
+  .brow label b{color:var(--ink)}
+  .brow select,.brow input[type="text"],.brow input[type="number"]{
+    border:1px solid var(--line);border-radius:9px;background:var(--input);padding:6px 8px;min-height:38px;color:var(--ink)}
+  .brow input[type="number"]{width:76px}
+  .brow .wname{width:92px}.brow .wthing{width:150px}.brow .wplace{width:210px}.brow .wprov{max-width:150px}.brow .wcity{max-width:150px}.brow .wdist{max-width:170px}
+  .brow .red{color:var(--accent);font-weight:700}
+  .brow .hint{color:var(--muted);font-size:13px}
+  .spacer{flex:1}
+  /* 弹窗 */
+  .modalbg{display:none;position:fixed;inset:0;background:rgba(35,32,24,.45);z-index:80;
+    align-items:center;justify-content:center;padding:16px}
+  .modalbg.show{display:flex}
+  .modal{background:var(--panel);border-radius:18px;max-width:640px;width:100%;max-height:88dvh;
+    display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden}
+  .modal.wide{max-width:980px}
+  .modal .mtitle{padding:16px 22px 12px;display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--line);font-family:"Songti SC","STSong","SimSun",serif;
+    font-size:18px;font-weight:700;letter-spacing:3px;color:var(--blue)}
+  .modal .mtitle button{background:var(--panel2);border:1px solid var(--line);border-radius:50%;
+    width:34px;height:34px;cursor:pointer;line-height:1;font-size:15px}
+  .modal .mbody{padding:16px 22px;overflow-y:auto;line-height:1.95}
+  .modal .mbody .analysis{padding:0;max-width:none}
+  .modal .mfoot{padding:12px 22px 18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    border-top:1px solid var(--line)}
+  .toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:var(--blue-bg);color:#fff;
+    border-radius:999px;padding:10px 22px;z-index:90;display:none;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+  .toast.show{display:block}
+  /* 万年历 */
+  .calhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .calhead select,.calhead input{border:1px solid var(--line);border-radius:9px;padding:6px 8px;min-height:38px;background:var(--input);color:var(--ink)}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .calgrid .dow{text-align:center;color:var(--muted);font-size:13px;padding:4px 0}
+  .calday{border:1px solid var(--line);border-radius:11px;background:var(--input);color:var(--ink);min-height:62px;padding:6px 4px;
+    cursor:pointer;text-align:center;line-height:1.45}
+  .calday .sd{font-size:17px;font-weight:700}
+  .calday .ld{font-size:12px;color:var(--muted)}
+  .calday .term{font-size:12px;color:var(--accent);font-weight:700}
+  .calday.blank{border:none;background:none;cursor:default}
+  .calday.today{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+  .calday.sel{background:var(--accent-bg);border-color:var(--accent-bg);color:#fff}
+  .calday.sel .ld,.calday.sel .term{color:#ffe9e4}
+  .calopts{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .calopts label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+  /* 查找条件 */
+  .findnote{color:var(--muted);margin-bottom:12px;line-height:1.8}
+  .findgrid{display:grid;grid-template-columns:1fr 300px;gap:20px}
+  .fgroup{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin-bottom:12px;background:var(--input)}
+  .fgroup .fghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .fgroup .fghead b{color:var(--blue);letter-spacing:2px}
+  .fgroup .fghead label{color:var(--muted);font-size:13px;display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+  .fitems{display:flex;flex-wrap:wrap;gap:8px 14px}
+  .fitem{display:inline-flex;align-items:center;gap:5px}
+  .fitem input[type="number"]{width:52px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;min-height:36px;text-align:center;background:var(--input);color:var(--ink)}
+  .fchecks{display:flex;flex-wrap:wrap;gap:7px 14px}
+  .fchecks label{display:inline-flex;gap:5px;align-items:center;cursor:pointer;min-height:32px}
+  .findfoot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:4px}
+  .findfoot label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+  /* 经纬度 */
+  .geoform{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:center}
+  .geoform select,.geoform input[type="text"],.geoform input[type="number"]{
+    border:1px solid var(--line);border-radius:9px;padding:7px 10px;min-height:40px;background:var(--input);color:var(--ink);width:100%}
+  .geoform label{color:var(--muted);white-space:nowrap}
+  .miniboard{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:560px;margin:14px auto}
+  .miniboard .mb{border:1px solid var(--line);border-radius:11px;background:var(--panel2);
+    padding:8px 11px;line-height:1.65;font-size:14px}
+  .miniboard .mb .g{color:var(--blue);font-weight:700}
+  .miniboard .mb .d{color:var(--muted);font-size:13px}
+  .miniboard .mb.center{display:grid;place-items:center;text-align:center;color:var(--blue);font-weight:700}
+  @media (max-width:820px){
+    .window{height:auto;min-height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .main{flex:none;flex-direction:column;padding:2px 10px 10px;gap:10px}
+    .right{flex:none}
+    .work{flex:none}
+    .pane{height:58dvh;flex:none}
+    .topbar{padding:8px 10px 4px}
+    .menu{position:static}
+    .menu>button{padding:7px 7px;gap:5px;font-size:13px}
+    .dropdown{left:0;right:auto;max-width:calc(100vw - 20px)}
+    .status{margin-left:0}
+    .records{width:auto;max-height:150px}
+    .work{flex-direction:column;gap:8px}
+    .catrail{width:auto;flex-direction:row;flex-wrap:wrap;overflow:visible;padding-right:0}
+    .cat{width:62px;height:62px}
+    .analysis{padding:16px 16px 26px}
+    .selwrap{padding:16px 16px 26px}
+    .board{gap:7px}
+    .cell{min-height:118px;padding:9px}
+    .cell .star,.cell .door{font-size:15px;white-space:nowrap;letter-spacing:1px}
+    .cell .crow1{flex-direction:column;align-items:flex-start;gap:0}
+    .cell .god{font-size:14px;white-space:nowrap}
+    .cell .gans{font-size:13px;white-space:nowrap}
+    .bottombar{margin:0 10px 10px;padding:10px 12px}
+    .findgrid{grid-template-columns:1fr}
+    .modal .mbody{padding:14px 16px}
+    .calday{min-height:54px}
+    table.mijue th,table.mijue td{padding:6px}
+  }
+  @media print{
+    :root,html[data-theme="dark"]{
+      --bg:#fff;--panel:#fff;--panel2:#faf7ef;--ink:#20241f;--muted:#555a52;--line:#d8d2c2;
+      --accent:#9e2b25;--accent-soft:#f6e8e4;--blue:#23404d;--blue-soft:#e6edf0;
+      --good:#9e2b25;--bad:#2e5e4e;--warn:#9a6a1a;--input:#fff;--cell-top:#fff;--shadow:none;
+    }
+    .topbar,.records,.catrail,.tabs,.bottombar,.toast,.modalbg{display:none!important}
+    .window{height:auto;max-width:none}
+    .main{padding:0}
+    .pane{border:none;box-shadow:none;overflow:visible;height:auto}
+    .analysis{max-width:none;padding:10px 6px}
+    body{background:#fff;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="window">
+  <header class="topbar">
+    <div class="brand"><span class="seal">奇</span>奇门遁甲排盘</div>
+    <nav class="menubar" id="menubar"></nav>
+    <button class="themebtn" id="btnTheme" aria-label="切换深色模式" title="切换深色模式">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg>
+    </button>
+    <span class="status" id="status"></span>
+  </header>
+  <div class="main">
+    <aside class="records">
+      <div class="rhead"><span>求测人</span><span>日期</span></div>
+      <div class="rlist" id="rlist"></div>
+      <div class="rfoot">
+        <button class="btn" id="btnSaveRec">保存当前</button>
+        <button class="btn" id="btnDelRec">删除</button>
+      </div>
+    </aside>
+    <section class="right">
+      <div class="tabs">
+        <button class="tab on" id="tabAnalysis">奇门分析</button>
+        <button class="tab" id="tabBoard">奇门盘面</button>
+        <button class="tab" id="tabSelect">奇门选择</button>
+      </div>
+      <div class="work">
+        <div class="catrail" id="catrail"></div>
+        <div class="pane" id="pane"></div>
+      </div>
+    </section>
+  </div>
+  <footer class="bottombar" id="barPai">
+    <div class="brow">
+      <span class="hint">排盘前可先保存记录，或用自定义盘按类别查看分析</span>
+      <span class="spacer"></span>
+      <button class="btn" id="btnSaveRec2">保存记录</button>
+      <button class="btn blue" id="btnCustom">自定义盘</button>
+    </div>
+    <div class="brow">
+      <label><input type="number" id="inYear" min="1900" max="2100">年</label>
+      <label><select id="inMonth"></select>月</label>
+      <label><select id="inDay"></select>日</label>
+      <label><select id="inHour"></select>时</label>
+      <label><select id="inMinute"></select>分</label>
+      <label>姓名 <input type="text" id="inName" class="wname" placeholder="某人"></label>
+      <label>占问事宜 <input type="text" id="inThing" class="wthing" placeholder="关心的事情"></label>
+      <label class="red">选择盘式
+        <select id="inStyle"><option value="shi">时家奇门</option><option value="ri">日家奇门</option><option value="yue">月家奇门</option><option value="nian">年家奇门</option><option value="fei">飞宫小奇门</option></select>
+      </label>
+      <button class="btn primary" id="btnPai">排盘</button>
+      <label>手工定局 <select id="inManual" title="空白为自动定局" aria-label="手工定局，空白为自动定局"></select></label>
+    </div>
+    <div class="brow">
+      <label><input type="radio" name="cal" value="solar" checked> 公历</label>
+      <label><input type="radio" name="cal" value="lunar"> 农历</label>
+      <label><input type="checkbox" id="inLeap"> 农历闰月</label>
+      <label>地点 <select id="inProv" class="wprov" aria-label="省份"></select></label>
+      <label><select id="inCity" class="wcity" aria-label="地级市"></select></label>
+      <label><select id="inDist" class="wdist" aria-label="区县"></select></label>
+      <label><input type="text" id="inPlace" class="wplace" value="江西省-赣州市-龙南市" aria-label="地点名"></label>
+      <button class="btn" id="btnNow">当前时间</button>
+      <button class="btn" id="btnCopy">复制分析</button>
+      <button class="btn" id="btnExport">导出文本</button>
+      <span class="hint" id="barHint"></span>
+    </div>
+  </footer>
+  <footer class="bottombar" id="barSelect" style="display:none">
+    <div class="brow">
+      <label><b>开始时间</b></label>
+      <label><input type="number" id="selY1" min="1900" max="2100">年</label>
+      <label><select id="selM1"></select>月</label>
+      <label><select id="selD1"></select>日</label>
+      <label><select id="selH1"></select>时</label>
+      <label><select id="selMin1"></select>分</label>
+      <span class="spacer"></span>
+      <button class="btn blue" id="btnMijue">出行密诀</button>
+    </div>
+    <div class="brow">
+      <label><b>结束时间</b></label>
+      <label><input type="number" id="selY2" min="1900" max="2100">年</label>
+      <label><select id="selM2"></select>月</label>
+      <label><select id="selD2"></select>日</label>
+      <label><select id="selH2"></select>时</label>
+      <label><select id="selMin2"></select>分</label>
+      <span class="spacer"></span>
+      <button class="btn primary" id="btnFind">查找</button>
+    </div>
+    <div class="brow"><span class="hint">奇门选择查找以时家奇门逐时辰筛选为主：在开始到结束之间按每个时辰逐盘筛选，最长查一年，结果最多列 200 条；点「查找」设定宫位与格局条件。</span></div>
+  </footer>
+</div>
+<div class="modalbg" id="modalbg">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true">
+    <div class="mtitle"><span id="mtitle"></span><button id="mclose" aria-label="关闭">✕</button></div>
+    <div class="mbody" id="mbody"></div>
+    <div class="mfoot" id="mfoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+<script>
+"use strict";
+/* ================= 基础数据 ================= */
+var STEMS="甲乙丙丁戊己庚辛壬癸".split("");
+var BRANCHES="子丑寅卯辰巳午未申酉戌亥".split("");
+var STEM_ELEM=["木","木","火","火","土","土","金","金","水","水"];
+var BRANCH_ELEM=["水","土","木","木","土","火","火","土","金","金","土","水"];
+var PALACE={1:["坎","正北方","水"],2:["坤","西南方","土"],3:["震","正东方","木"],
+  4:["巽","东南方","木"],5:["中","中央","土"],6:["乾","西北方","金"],
+  7:["兑","正西方","金"],8:["艮","东北方","土"],9:["离","正南方","火"]};
+var STAR_NATIVE={1:"天蓬",2:"天芮",3:"天冲",4:"天辅",5:"天禽",6:"天心",7:"天柱",8:"天任",9:"天英"};
+var STAR_ELEM={"天蓬":"水","天芮":"土","天冲":"木","天辅":"木","天禽":"土","天心":"金","天柱":"金","天任":"土","天英":"火"};
+var DOOR_NATIVE={1:"休门",2:"死门",3:"伤门",4:"杜门",6:"开门",7:"惊门",8:"生门",9:"景门"};
+var DOOR_ELEM={"休门":"水","死门":"土","伤门":"木","杜门":"木","开门":"金","惊门":"金","生门":"土","景门":"火"};
+var DOOR_LUCK={"开门":"吉","休门":"吉","生门":"吉","景门":"平","杜门":"平","死门":"凶","惊门":"凶","伤门":"凶"};
+var DOOR_KEY={"开门":"事业官贵","休门":"休养婚姻","生门":"财利田产","伤门":"损伤竞争",
+  "杜门":"闭塞技术","景门":"文书消息","死门":"终结地产","惊门":"口舌官司"};
+var DOOR_LONG={
+ "开门":"开门为三吉门之首，主开通、显达与官贵，凡事遇之多有打开局面之象。求职、开业、见贵人、谈判签约皆宜用此门，门临何宫，何方多有助力。只是开门性喜动不喜静，守成藏拙反而不合其性，宜主动出击、光明正大行事。",
+ "休门":"休门主休养、安逸与和合，是三吉门中性情最柔和的一门。婚姻、求和、安居、疗养、休整蓄势皆宜，遇之多得贵人暗助、事态趋缓。休门不宜急攻冒进，凡事以静制动、以退为进，反而水到渠成。",
+ "生门":"生门主生机、财利与田产，是求财置业的第一吉门。凡与钱财、房产、经营、生路相关的事，遇生门多有进益之象，临旺相之宫更主财源活络。生门也主生育与康复，求生路、求转机皆可向此门方位用力。",
+ "伤门":"伤门主损伤、竞争与索取，性情刚烈带煞。讨债、捕捉、竞技、手术一类需要下狠手的事反可用之，寻常出行、婚嫁、求财则宜避开。遇伤门多防磕碰、争执与破财，行事留三分余地，免得伤人伤己。",
+ "杜门":"杜门主闭塞、躲藏与技术，是一道关起门来的门。保密、修造、钻研技术、躲灾避祸宜用此门，张扬求名、公开竞争则多受阻。遇杜门事多不通显，宜沉下心做幕后功夫，待时机成熟再露头。",
+ "景门":"景门主文书、消息与声名，半吉半凶，性情明快而带火气。考试、献策、发布消息、求名气宜用此门，但也主口舌是非与血光之小厄。遇景门宜把话说清、把文书做细，防因言语文字惹出纠纷。",
+ "死门":"死门主终结、丧葬与地产，是八门中最沉的一门。了结旧事、吊丧、处理地产、断舍离可用此门，求生、求财、婚嫁出行则大忌。遇死门事多停滞僵化，宜先收尾清账，不要在死局上追加投入。",
+ "惊门":"惊门主惊恐、口舌与官司，性情躁动不安。诉讼雄辩、辩论、需要先声夺人的场合可用之，安居、嫁娶、求和则宜避。遇惊门多防虚惊、谣言与争吵，凡事先核实再开口，能省许多是非。"};
+var STAR_KEY={"天蓬":"流动求财","天芮":"疾病牵连","天冲":"冲动进取","天辅":"文教辅佐",
+  "天禽":"中正统摄","天心":"谋略医药","天柱":"口舌破败","天任":"稳重担当","天英":"文明声名"};
+var STAR_LONG={
+ "天蓬":"天蓬星性主流动与机变，像大水行舟，利远行、求财、贸易往来。临宫得水气相助时谋为灵活、财路四通，忌固守一隅、坐等机会。此星也带几分霸道，行事宜留退路，防因贪快而翻船。",
+ "天芮":"天芮星主疾病、牵连与包容，是问病的第一用神，余事遇之多主拖延纠缠、包袱沉重。它性情不争却韧性十足，能熬能扛，只是推进缓慢。凡事遇天芮宜先理清牵连关系，急不得，硬推多半事倍功半。",
+ "天冲":"天冲星性主冲动与进取，如雷霆出击，利竞争、出击、开拓新局。临吉门时行动力极强，能抢占先机；临凶门则易鲁莽惹祸、口舌伤人。遇天冲宜把劲用在正道上，谋定而后动，不要意气用事。",
+ "天辅":"天辅星主文教、辅佐与谋划，是考试文书的文星，性情温和、乐于助人。临宫多得师长贵人提携，利读书、考试、策划、做幕僚。只是辅星不主独当一面，凡事借力而行、依托平台，效果远胜单打独斗。",
+ "天禽":"天禽星居中五宫，主中正与统摄，是全盘的枢纽，随天芮寄坤而行。它不直接临宫，却暗中牵动全局，如君主坐镇中枢。凡事遇天禽所寄之宫，多与大局、核心人物相关，宜从全局着眼，不可只看一隅。",
+ "天心":"天心星主谋略、医药与决断，是九星中的智者，性情沉稳、善于筹划。求医、策划、掌权、做决策皆利此星，临吉门更主运筹帷幄、事半功倍。只是天心多谋少动，防思虑过重、错失时机，该拍板时要拍板。",
+ "天柱":"天柱星主口舌、惊恐与破败，性情孤僻刚硬，像一根撑天的柱子，宁折不弯。防守、破旧、守关可用之，求财求和则多阻。遇天柱多防言语招祸与突发惊扰，凡事低调沉稳，少说多做。",
+ "天任":"天任星主稳重、担当与任劳任怨，是置业求稳的吉星，性情厚道可靠。临宫利托付、守成、积累家业，事虽慢却扎实。只是天任迟滞，遇急事难速成，宜提前布局、按部就班，不要指望一蹴而就。",
+ "天英":"天英星主文明、声名与急躁，如火光照人，利文书、名气、展示才华。临吉门时声名远播、文思泉涌；临凶门则虚火浮躁、易惹是非。遇天英宜把才华用在明处，同时收敛脾气，防因一时口快坏事。"};
+var GOD_ELEM={"值符":"土","腾蛇":"火","太阴":"金","六合":"木","白虎":"金","玄武":"水","九地":"土","九天":"金","勾陈":"土","太常":"土","朱雀":"火"};
+var GOD_KEY={"值符":"贵人靠山","腾蛇":"虚惊缠绕","太阴":"暗谋庇护","六合":"和合婚姻",
+  "白虎":"凶险道路","玄武":"盗贼暗昧","九地":"沉稳迟缓","九天":"高远进取",
+  "勾陈":"田土牵连","太常":"衣食礼仪","朱雀":"文书口舌"};
+var GOD_LONG={
+ "值符":"值符为八神之首，主贵人、靠山与上层助力，临何宫何方多有扶持。凡事得值符照临，纵有凶格也能化解大半，是全盘最值得倚重的一宫。只是值符喜光明正大，行事正派、名正言顺，才能借到它的力。",
+ "腾蛇":"腾蛇主虚惊、怪异与缠绕，性情多变，像蛇行草中，事多反复、心神不宁。遇腾蛇多防噩梦、虚惊与纠缠不清的局面，凡事宜冷静核实，不要被表象吓住。腾蛇也主梦境与灵感，问梦、问怪异之事反以它为用神。",
+ "太阴":"太阴主暗中谋划、阴私庇护，性情内敛，像月光照夜，利密谋、求暗财、暗中运作。遇太阴事多在暗处推进，明面上看不出动静，宜低调布局、借力打力。只是太阴也主阴私心事，防被人暗中算计而不自知。",
+ "六合":"六合主和合、婚姻与中介，性情圆融，凡合作、谈判、婚嫁、签约遇之多易成。六合临宫，人事多有撮合之人、缓冲之地，僵局也能谈出转机。只是六合喜和不喜争，凡事留面子、讲情分，效果胜过硬碰硬。",
+ "白虎":"白虎主凶险、道路与血光，性情刚猛带煞，利出征、竞技、需要威势的场合。寻常出行、探病、求和遇之多不利，防磕碰、争斗与突发变故。白虎也主丧事与刑伤，临宫方位宜避开，行事多加小心。",
+ "玄武":"玄武主盗贼、暗昧与欺诈，性情阴沉，防小人暗算、财物遗失、被人蒙骗。问失物、寻人、查暗事反以玄武为用神，其落宫方位多有线索。遇玄武凡事多核实、多留凭证，不要轻信口头承诺。",
+ "九地":"九地主沉稳、迟缓与暗藏，性情厚重如大地，利守成、埋伏、积蓄力量。遇九地事推进缓慢却根基扎实，宜以静制动、后发制人。只是九地也主迟滞，急事遇之难速成，须提前安排、留足时间。",
+ "九天":"九天主高远、张扬与进取，性情昂扬如长空，利远行、出征、扬名、开拓。遇九天宜把目标放高、把声势做足，顺势而上多有收获。只是九天性浮，防好高骛远、根基不牢，冲得太高也要留好落点。",
+ "勾陈":"勾陈主田土、牵连与迟滞，性情沉重，凡事遇之多有拖延纠缠、旧事牵绊。利守成、置地、处理积压事务，不利速战速决。遇勾陈宜耐心梳理牵连关系，防因小失大、被琐事拖住。",
+ "太常":"太常主衣食、礼仪与安稳，性情平和厚道，利宴请、婚嫁礼仪、求安稳生计。遇太常人事多讲情面规矩，按礼数行事多得助力。只是太常偏于守成，防安于现状、错失进取时机。",
+ "朱雀":"朱雀主文书、口舌与消息，性情明快带火气，利考试、发布、辩论，忌争吵是非。遇朱雀宜把文书做细、把话说清，防因言语文字惹出纠纷，也防消息虚假须核实。"};
+var RING=[1,8,3,4,9,2,7,6];
+var EARTH_SEQ=["戊","己","庚","辛","壬","癸","丁","丙","乙"];
+var XUN_YI=["戊","己","庚","辛","壬","癸"];
+var XUN_HEAD=["甲子","甲戌","甲申","甲午","甲辰","甲寅"];
+var XUN_KONG=[[10,11],[8,9],[6,7],[4,5],[2,3],[0,1]];
+var BRANCH_PALACE=[1,8,8,3,4,4,9,2,2,7,6,6];
+var TERMS=["冬至","小寒","大寒","立春","雨水","惊蛰","春分","清明","谷雨","立夏","小满","芒种",
+  "夏至","小暑","大暑","立秋","处暑","白露","秋分","寒露","霜降","立冬","小雪","大雪"];
+var JU_TABLE={"冬至":[1,1,7,4],"小寒":[1,2,8,5],"大寒":[1,3,9,6],"立春":[1,8,5,2],
+  "雨水":[1,9,6,3],"惊蛰":[1,1,7,4],"春分":[1,3,9,6],"清明":[1,4,1,7],
+  "谷雨":[1,5,2,8],"立夏":[1,4,1,7],"小满":[1,5,2,8],"芒种":[1,6,3,9],
+  "夏至":[-1,9,3,6],"小暑":[-1,8,2,5],"大暑":[-1,7,1,4],"立秋":[-1,2,5,8],
+  "处暑":[-1,1,4,7],"白露":[-1,9,3,6],"秋分":[-1,7,1,4],"寒露":[-1,6,9,3],
+  "霜降":[-1,5,8,2],"立冬":[-1,6,9,3],"小雪":[-1,5,8,2],"大雪":[-1,4,7,1]};
+var YUAN_NAME=["上元","中元","下元"];
+var SHENG={"木":"火","火":"土","土":"金","金":"水","水":"木"};
+var KE={"木":"土","土":"水","水":"火","火":"金","金":"木"};
+function mod(n,m){return ((n%m)+m)%m}
+function gz(idx){return STEMS[mod(idx,10)]+BRANCHES[mod(idx,12)]}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function elemRel(a,b){if(a===b)return"比和";if(SHENG[a]===b)return"生";if(SHENG[b]===a)return"被生";if(KE[a]===b)return"克";return"被克"}
+/* 五行旺相休囚死：以月令五行为准 */
+function wangShuai(monthElem){
+  var o={};o[monthElem]="旺";o[SHENG[monthElem]]="相";
+  for(var e in SHENG){if(SHENG[e]===monthElem)o[e]="休";if(KE[e]===monthElem)o[e]="囚";if(KE[monthElem]===e)o[e]="死"}
+  return o;
+}
+var STATE_DESC={"旺":"气势最盛，当令得势，所主之事宜主动推进、顺势而为",
+  "相":"得令气相生，后劲充足，所主之事有发展余地，宜积极筹划",
+  "休":"气退而安，势头平缓，所主之事宜休整蓄势，不宜强攻硬上",
+  "囚":"受令气所制，行动受限，所主之事多牵制拖延，须防被动",
+  "死":"气势衰绝，所主之事难成，宜避其锋芒、另择时机或方位"};
+/* ================= 天文/历法 ================= */
+function sunLongitude(ms){
+  var JD=ms/86400000+2440587.5,T=(JD-2451545.0)/36525;
+  var L0=mod(280.46646+T*(36000.76983+0.0003032*T),360);
+  var M=357.52911+T*(35999.05029-0.0001537*T),Mr=M*Math.PI/180;
+  var C=(1.914602-T*(0.004817+0.000014*T))*Math.sin(Mr)+(0.019993-0.000101*T)*Math.sin(2*Mr)+0.000289*Math.sin(3*Mr);
+  var omega=125.04-1934.136*T;
+  return mod(L0+C-0.00569-0.00478*Math.sin(omega*Math.PI/180),360);
+}
+function termCrossMs(msBJ,target,dir){ /* dir=1 向后找黄经=target，-1 向前 */
+  var lo,hi;
+  if(dir>0){lo=msBJ;hi=msBJ+17*86400000}else{lo=msBJ-17*86400000;hi=msBJ}
+  for(var i=0;i<42;i++){
+    var mid=(lo+hi)/2;
+    var d=mod(sunLongitude(mid-8*3600000)-target+540,360)-180;
+    if(d<0)lo=mid;else hi=mid;
+  }
+  return hi;
+}
+function termInfo(msBJ){
+  var lon=sunLongitude(msBJ-8*3600000);
+  var idx=Math.floor(mod(lon-270,360)/15);
+  return {term:TERMS[idx],lon:lon,nextTerm:TERMS[(idx+1)%24],
+    nextMs:termCrossMs(msBJ,mod(270+(idx+1)*15,360),1),
+    prevMs:termCrossMs(msBJ,mod(270+idx*15,360),-1)};
+}
+var lunarFmt=null;
+try{lunarFmt=new Intl.DateTimeFormat("zh-CN-u-ca-chinese",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"})}catch(e){}
+var LUNAR_DAY=["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
+  "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
+  "廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+function lunarParts(y,m,d){
+  if(!lunarFmt)return null;
+  var parts=lunarFmt.formatToParts(new Date(Date.UTC(y,m-1,d,12))),o={};
+  parts.forEach(function(p){o[p.type]=p.value});
+  return o;
+}
+function lunarString(y,m,d){
+  var o=lunarParts(y,m,d);if(!o)return"";
+  return o.yearName+"年"+o.month+LUNAR_DAY[parseInt(o.day,10)-1];
+}
+var LUNAR_MONTH_NAME=["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","腊月"];
+function lunarToSolar(ly,lm,ld,leap){
+  var want=(leap?"闰":"")+LUNAR_MONTH_NAME[lm-1];
+  var start=Date.UTC(ly,0,1,12)-40*86400000;
+  for(var i=0;i<460;i++){
+    var dt=new Date(start+i*86400000);
+    var o=lunarParts(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate());
+    if(o&&parseInt(o.relatedYear,10)===ly&&o.month===want&&parseInt(o.day,10)===ld)
+      return{y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+  }
+  return null;
+}
+/* 真太阳时：经度差 + 时差方程近似，返回校正分钟数 */
+function solarCorrectionMin(y,m,d,lon){
+  var start=Date.UTC(y,0,0),n=Math.floor((Date.UTC(y,m-1,d)-start)/86400000);
+  var B=2*Math.PI*(n-81)/364;
+  var eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+  return (lon-120)*4+eot;
+}
+/* ================= 干支与定局 ================= */
+var optLateZi=true,optJieqiMonth=true;
+function pillars(y,m,d,hh){
+  var msBJ=Date.UTC(y,m-1,d,hh,0);
+  var ti=termInfo(msBJ);
+  var termIdx=TERMS.indexOf(ti.term);
+  var yearGZYear=y;
+  if(termIdx<3&&m<=2)yearGZYear=y-1;
+  var yearIdx=mod(yearGZYear-4,60);
+  var monthSeq,monthBranch,monthStem;
+  if(optJieqiMonth){
+    monthSeq=Math.floor(mod(ti.lon-315,360)/30);
+  }else{
+    var lp=lunarParts(y,m,d),lm=1;
+    if(lp){var mn=String(lp.month).replace("闰","");
+      for(var i=0;i<12;i++)if(LUNAR_MONTH_NAME[i]===mn)lm=i+1;}
+    monthSeq=lm-1;
+  }
+  monthBranch=mod(2+monthSeq,12);
+  monthStem=mod(mod(yearIdx,10)%5*2+2+monthSeq,10);
+  var monthIdx=-1;
+  for(var j=0;j<60;j++)if(j%10===monthStem&&j%12===monthBranch)monthIdx=j;
+  var dayDate={y:y,m:m,d:d};
+  if(optLateZi&&hh>=23){
+    var nd=new Date(Date.UTC(y,m-1,d+1));
+    dayDate={y:nd.getUTCFullYear(),m:nd.getUTCMonth()+1,d:nd.getUTCDate()};
+  }
+  var days=Math.floor(Date.UTC(dayDate.y,dayDate.m-1,dayDate.d)/86400000);
+  var dayIdx=mod(days+17,60);
+  var hourBranch=Math.floor(mod(hh+1,24)/2);
+  var hourStem=mod(mod(dayIdx,10)%5*2+hourBranch,10);
+  var hourIdx=-1;
+  for(var k=0;k<60;k++)if(k%10===hourStem&&k%12===hourBranch)hourIdx=k;
+  function kongOf(idx){return XUN_KONG[Math.floor(mod(idx,60)/10)].map(function(b){return BRANCHES[b]}).join("")}
+  return{year:gz(yearIdx),month:STEMS[monthStem]+BRANCHES[monthBranch],day:gz(dayIdx),hour:gz(hourIdx),
+    yearIdx:yearIdx,monthIdx:monthIdx,dayIdx:dayIdx,hourIdx:hourIdx,yearGZYear:yearGZYear,
+    yearStem:mod(yearIdx,10),yearBranch:mod(yearIdx,12),monthStem:monthStem,dayDate:dayDate,
+    dayStem:mod(dayIdx,10),hourStem:hourStem,hourBranch:hourBranch,monthBranch:monthBranch,
+    monthElem:BRANCH_ELEM[monthBranch],
+    kongYear:kongOf(yearIdx),kongMonth:kongOf(monthIdx),kongDay:kongOf(dayIdx),kongHour:kongOf(hourIdx),
+    term:ti.term,nextTerm:ti.nextTerm,nextMs:ti.nextMs,prevMs:ti.prevMs,lon:ti.lon};
+}
+function dingJu(p){
+  var back=mod(p.dayIdx,10)%5;
+  var futouBranch=mod(mod(p.dayIdx,12)-back,12),yuan;
+  if([0,6,3,9].indexOf(futouBranch)>=0)yuan=0;
+  else if([2,8,5,11].indexOf(futouBranch)>=0)yuan=1;
+  else yuan=2;
+  var t=JU_TABLE[p.term];
+  return{dun:t[0],ju:t[1+yuan],yuan:yuan,futou:gz(p.dayIdx-back)};
+}
+/* ================= 排盘 =================
+   时/日/月/年家：转盘。值符随干（旬首遁仪加临干所在宫，九星转布），
+   值使随支（自旬首宫按干支序数宫，八门转布），八神随值符阳顺阴逆。
+   定局：时家拆补法；日家二至分阴阳、六十日一元（阳一七四/阴九三六，
+   以含二至的甲子段为第一段）；月家阴遁，甲己年四孟上元阴一、四仲中元阴七、
+   四季下元阴四，一元五年；年家阴遁，六十年一元，上元阴一、中元阴四、
+   下元阴七（1864上元、1924中元、1984下元、2044上元）。
+   飞宫小奇门：飞盘式，定局同时家，九星飞宫（含天禽入中五）、八门飞布
+   （跳中五）、九神飞布（阳勾陈朱雀、阴白虎玄武，中五有神）。 */
+var STYLE_NAME={shi:"时家奇门",ri:"日家奇门",yue:"月家奇门",nian:"年家奇门",fei:"飞宫小奇门"};
+function solsticeBefore(y,m,d){
+  var limit=Date.UTC(y,m-1,d,23,59),cands=[];
+  [y-1,y].forEach(function(yy){
+    cands.push({dun:1,ms:termCrossMs(Date.UTC(yy,11,21,12),270,1)});
+    cands.push({dun:-1,ms:termCrossMs(Date.UTC(yy,5,21,12),90,1)});
+  });
+  cands=cands.filter(function(c){return c.ms<=limit}).sort(function(a,b){return b.ms-a.ms});
+  return cands[0];
+}
+function dayIdxOf(y,m,d){return mod(Math.floor(Date.UTC(y,m-1,d)/86400000)+17,60)}
+function dingJuStyle(p,style){
+  if(style==="nian"){
+    var yuanN=mod(Math.floor((p.yearGZYear-1864)/60),3);
+    return{dun:-1,ju:[1,4,7][yuanN],yuan:yuanN,futou:gz(p.yearIdx-p.yearIdx%10),
+      note:"年家三元定局："+YUAN_NAME[yuanN]+"（六十年一元）阴遁"+[1,4,7][yuanN]+"局，值符随年干、值使随年支"};
+  }
+  if(style==="yue"){
+    var blockStart=p.yearIdx-mod(p.yearIdx,5),bb=mod(blockStart,12),yuanY,juY,grp;
+    if([2,5,8,11].indexOf(bb)>=0){yuanY=0;juY=1;grp="四孟"}
+    else if([0,3,6,9].indexOf(bb)>=0){yuanY=1;juY=7;grp="四仲"}
+    else{yuanY=2;juY=4;grp="四季"}
+    return{dun:-1,ju:juY,yuan:yuanY,futou:gz(blockStart),
+      note:"月家三元定局：甲己年"+gz(blockStart)+"（"+grp+"）"+YUAN_NAME[yuanY]+"阴遁"+juY+"局，一元五年，值符随月干、值使随月支"};
+  }
+  if(style==="ri"){
+    var dd=p.dayDate,sol=solsticeBefore(dd.y,dd.m,dd.d);
+    var sd=new Date(sol.ms);
+    var solSegStart=Date.UTC(sd.getUTCFullYear(),sd.getUTCMonth(),sd.getUTCDate())
+      -dayIdxOf(sd.getUTCFullYear(),sd.getUTCMonth()+1,sd.getUTCDate())*86400000;
+    var curSegStart=Date.UTC(dd.y,dd.m-1,dd.d)-p.dayIdx*86400000;
+    var seg=mod(Math.round((curSegStart-solSegStart)/(60*86400000)),3);
+    var juR=sol.dun===1?[1,7,4][seg]:[9,3,6][seg];
+    var segDate=new Date(curSegStart);
+    return{dun:sol.dun,ju:juR,yuan:seg,
+      futou:(segDate.getUTCMonth()+1)+"月"+segDate.getUTCDate()+"日甲子",
+      note:"日家定局："+(sol.dun===1?"冬至后阳遁":"夏至后阴遁")+"，六十日一元，本段为第"+(seg+1)+"段（"+
+        (sol.dun===1?"阳遁一七四":"阴遁九三六")+"），值符随日干、值使随日支"};
+  }
+  var dj=dingJu(p);
+  dj.note=style==="fei"?"飞宫小奇门（飞盘）：同时家拆补法定局，九星飞宫、八门飞布、九神飞布"
+    :"时家奇门转盘拆补法定局";
+  return dj;
+}
+function paiPanStyle(p,style,manual,custom){
+  style=STYLE_NAME[style]?style:"shi";
+  var dj=dingJuStyle(p,style),dun=dj.dun,ju=dj.ju,manualUsed=false;
+  if(manual){dun=manual.dun;ju=manual.ju;manualUsed=true}
+  var targetIdx=style==="ri"?p.dayIdx:style==="yue"?p.monthIdx:style==="nian"?p.yearIdx:p.hourIdx;
+  var targetStem=mod(targetIdx,10),targetBranch=mod(targetIdx,12);
+  var earth={};
+  for(var i=0;i<9;i++)earth[mod(ju-1+dun*i,9)+1]=EARTH_SEQ[i];
+  function earthPalaceOf(stem){for(var k=1;k<=9;k++)if(earth[k]===stem)return k;return 5}
+  var xun=Math.floor(targetIdx/10),yi=XUN_YI[xun];
+  var yiPalace=earthPalaceOf(yi);
+  var zhiFuStar=STAR_NATIVE[yiPalace];
+  var zhiShiDoor=yiPalace===5?"死门":DOOR_NATIVE[yiPalace];
+  var shiStem=STEMS[targetStem]==="甲"?yi:STEMS[targetStem];
+  var fuRaw=earthPalaceOf(shiStem);
+  var step=targetIdx%10;
+  var shiRaw=mod(yiPalace-1+dun*step,9)+1;
+  /* 自定义盘：可指定值符星/值使门/值符落宫/值使落宫，其余门星神按转盘（飞宫按飞盘）布 */
+  var customNote="";
+  if(custom){
+    var parts=[];
+    if(custom.fuStar&&STAR_ELEM[custom.fuStar]){zhiFuStar=custom.fuStar;parts.push("值符星="+custom.fuStar)}
+    if(custom.shiDoor&&DOOR_ELEM[custom.shiDoor]){zhiShiDoor=custom.shiDoor;parts.push("值使门="+custom.shiDoor)}
+    if(custom.fuPalace>=1&&custom.fuPalace<=9){fuRaw=+custom.fuPalace;parts.push("值符落"+fuRaw+"宫")}
+    if(custom.shiPalace>=1&&custom.shiPalace<=9){shiRaw=+custom.shiPalace;parts.push("值使落"+shiRaw+"宫")}
+    if(parts.length)customNote="自定义盘（指定："+parts.join("、")+"，其余门星神按"+(style==="fei"?"飞盘":"转盘")+"布）";
+    else custom=null;
+  }
+  var stars={},tianGan={},doors={},gods={},starOffset,doorOffset,fuPalace,shiPalace;
+  if(style==="fei"){
+    fuPalace=fuRaw;
+    shiPalace=shiRaw===5?(dun===1?8:2):shiRaw;
+    var off=mod(fuRaw-yiPalace,9);
+    for(var q1=1;q1<=9;q1++)tianGan[q1]=earth[mod(q1-1-off,9)+1];
+    var starSeq=["天蓬","天芮","天冲","天辅","天禽","天心","天柱","天任","天英"];
+    var si=starSeq.indexOf(zhiFuStar);
+    for(var q2=1;q2<=9;q2++)stars[q2]=starSeq[mod(si+dun*(q2-fuRaw),9)];
+    var doorSeq=["休门","死门","伤门","杜门","开门","惊门","生门","景门"];
+    var doorPalSeq=[1,2,3,4,6,7,8,9];
+    var di=doorSeq.indexOf(zhiShiDoor),dpi=doorPalSeq.indexOf(shiPalace);
+    doorPalSeq.forEach(function(pal,idx){
+      doors[pal]=doorSeq[mod(di+dun*(idx-dpi),8)];
+    });
+    var godSeq=dun===1?["值符","腾蛇","太阴","六合","勾陈","太常","朱雀","九地","九天"]
+                      :["值符","腾蛇","太阴","六合","白虎","太常","玄武","九地","九天"];
+    for(var q3=1;q3<=9;q3++)gods[q3]=godSeq[mod(dun*(q3-fuRaw),9)];
+    starOffset=off===0?0:-1;doorOffset=-1;
+  }else{
+    fuPalace=fuRaw===5?2:fuRaw;
+    shiPalace=shiRaw===5?2:shiRaw;
+    var starNativePalace=yiPalace;
+    for(var k3=1;k3<=9;k3++)if(STAR_NATIVE[k3]===zhiFuStar)starNativePalace=k3;
+    var starNativeRingPalace=zhiFuStar==="天禽"?2:starNativePalace;
+    starOffset=mod(RING.indexOf(fuPalace)-RING.indexOf(starNativeRingPalace),8);
+    RING.forEach(function(pal,idx){
+      var srcPal=RING[mod(idx-starOffset,8)];
+      stars[pal]=STAR_NATIVE[srcPal];
+      tianGan[pal]=earth[srcPal];
+      if(stars[pal]==="天芮")tianGan[pal]=earth[srcPal]+earth[5];
+    });
+    var doorNativePalace=2;
+    for(var k2=1;k2<=9;k2++)if(DOOR_NATIVE[k2]===zhiShiDoor)doorNativePalace=k2;
+    doorOffset=mod(RING.indexOf(shiPalace)-RING.indexOf(doorNativePalace),8);
+    RING.forEach(function(pal,idx){doors[pal]=DOOR_NATIVE[RING[mod(idx-doorOffset,8)]]});
+    var godStart=RING.indexOf(fuPalace);
+    ["值符","腾蛇","太阴","六合","白虎","玄武","九地","九天"].forEach(function(g,idx){
+      gods[RING[mod(godStart+dun*idx,8)]]=g;
+    });
+  }
+  var kongBranches=XUN_KONG[xun];
+  var kongPalaces=kongBranches.map(function(b){return BRANCH_PALACE[b]});
+  var maMap={0:2,4:2,8:2,2:8,6:8,10:8,5:11,9:11,1:11,11:5,3:5,7:5};
+  var maBranch=maMap[targetBranch],maPalace=BRANCH_PALACE[maBranch];
+  var palaces={};
+  for(var q=1;q<=9;q++){
+    palaces[q]={num:q,name:PALACE[q][0],dir:PALACE[q][1],elem:PALACE[q][2],
+      earth:earth[q],tian:style==="fei"?tianGan[q]:(q===5?"":tianGan[q]),
+      star:style==="fei"?stars[q]:(q===5?"天禽":stars[q]),
+      door:q===5?"":doors[q],
+      god:style==="fei"?gods[q]:(q===5?"":gods[q]),
+      isFu:q===fuPalace,isShi:q===shiPalace,
+      isKong:kongPalaces.indexOf(q)>=0,isMa:q===maPalace};
+  }
+  return{style:style,styleName:STYLE_NAME[style],dingNote:dj.note,customNote:customNote,
+    dun:dun,ju:ju,yuan:dj.yuan,futou:dj.futou,manualUsed:manualUsed,
+    xunHead:XUN_HEAD[xun],yi:yi,yiPalace:yiPalace,
+    zhiFuStar:zhiFuStar,fuPalace:fuPalace,fuRaw:fuRaw,
+    zhiShiDoor:zhiShiDoor,shiPalace:shiPalace,shiRaw:shiRaw,
+    kong:kongBranches.map(function(b){return BRANCHES[b]}).join(""),
+    kongPalaces:kongPalaces,ma:BRANCHES[maBranch],maPalace:maPalace,
+    starOffset:starOffset,doorOffset:doorOffset,palaces:palaces,earth:earth};
+}
+function paiPan(p,manual){return paiPanStyle(p,"shi",manual)}
+function findPalace(plate,pred){for(var q=1;q<=9;q++)if(q!==5&&pred(plate.palaces[q]))return plate.palaces[q];return null}
+function palaceOfTianGan(plate,stem){if(plate.palaces[5].tian.indexOf(stem)>=0)return plate.palaces[5];return findPalace(plate,function(c){return c.tian.indexOf(stem)>=0})}
+function palaceOfDiGan(plate,stem){for(var q=1;q<=9;q++)if(plate.earth[q]===stem)return q===5?(plate.style==="fei"?plate.palaces[5]:plate.palaces[2]):plate.palaces[q];return null}
+function palaceOfDoor(plate,door){return findPalace(plate,function(c){return c.door===door})}
+function palaceOfStar(plate,star){
+  if(star==="天禽"&&plate.style!=="fei")return findPalace(plate,function(c){return c.star==="天芮"});
+  if(plate.palaces[5].star===star)return plate.palaces[5];
+  return findPalace(plate,function(c){return c.star===star});
+}
+function palaceOfGod(plate,god){
+  if(plate.palaces[5].god===god)return plate.palaces[5];
+  var c=findPalace(plate,function(x){return x.god===god});
+  if(!c&&god==="玄武")c=findPalace(plate,function(x){return x.god==="朱雀"});
+  if(!c&&god==="白虎")c=findPalace(plate,function(x){return x.god==="勾陈"});
+  return c;
+}
+/* ================= 格局库（断语自撰） ================= */
+var GAN_YING={
+ "戊丙":["青龙返首","吉","戊加丙，青龙回首望月，主事有转机、谋为得助，宜进取，忌临墓迫"],
+ "丙戊":["飞鸟跌穴","吉","丙加戊，飞鸟落入巢穴，主谋事易成、消息落实，宜把握时机主动推进"],
+ "乙辛":["青龙逃走","凶","乙加辛，青龙逃走，主人财走失、事多反复，防口舌与离散"],
+ "辛乙":["白虎猖狂","凶","辛加乙，白虎猖狂，主道路凶险、家宅不宁，忌远行，防争斗"],
+ "丙庚":["荧入太白","凶","丙加庚，荧惑入太白，主门户破败、贼来，主客皆不利，宜守"],
+ "庚丙":["太白入荧","凶","庚加丙，太白入荧，主贼去而争斗起，防外来侵扰与是非"],
+ "庚癸":["格格","凶","庚加癸为大格，格阻深重，主道路不通、事多阻滞，谋事难成"],
+ "癸庚":["小格","凶","癸加庚为小格，格阻稍轻，主谋事受阻、行人迟滞，宜缓图"],
+ "戊庚":["值符飞宫","凶","戊加庚，值符飞宫，主上层变动、靠山不稳，凡事宜留后手"],
+ "庚戊":["天乙飞宫","凶","庚加戊，天乙飞宫，主贵人不临、谋事落空，宜自力更生"],
+ "庚己":["刑格","凶","庚加己，刑格相加，主官司刑伤、事多牵连，防破财与牢狱之忧"],
+ "乙己":["日奇入雾","平","乙加己，日奇入雾，主事多蒙蔽、方向不明，宜静观待雾散"],
+ "乙庚":["日奇被刑","凶","乙加庚，日奇被金克，主婚姻争执、合作生变，防第三者"],
+ "丙辛":["月奇相合","吉","丙加辛，威权之合，主谋事得力、文书可成，利谈判合作"],
+ "丁壬":["星奇入狱","平","丁加壬，星奇入水乡，主文书牵连、事多拖延，宜耐心周旋"],
+ "壬丁":["干合蛇刑","平","壬加丁，合中有刑，主合作暗藏纠葛，签约须看清条款"],
+ "癸丁":["螣蛇夭矫","凶","癸加丁，螣蛇夭矫，主文书官司、虚惊怪异，防口舌是非"],
+ "丁癸":["朱雀投江","凶","丁加癸，朱雀投江，主文书沉滞、消息不通，防信息遗失"],
+ "己乙":["地户逢星","平","己加乙，地户逢奇星，主暗中有助，宜守不宜攻，静待时机"],
+ "辛丁":["狱神得奇","吉","辛加丁，狱神得奇，主经商获利、困局得解，利求财脱困"],
+ "丁辛":["朱雀入狱","凶","丁加辛，朱雀入狱，主文书受阻、口舌牵连，防官非"],
+ "戊癸":["青龙华盖","平","戊加癸，青龙逢华盖，主贵人暗助、事多转折，宜顺势而为"],
+ "癸戊":["天乙会合","吉","癸加戊，天乙会合值符，主婚姻合作可成、得贵人扶持"],
+ "己壬":["地网高张","凶","己加壬，地网高张，主行人迟滞、事多牵绊，防陷入困局"],
+ "壬己":["反吟蛇刑","凶","壬加己，蛇刑反吟，主事多反复、官司缠身，宜和解退让"],
+ "辛癸":["天牢华盖","平","辛加癸，天牢逢华盖，主暗中有人相助，宜静守待机"],
+ "癸辛":["网盖天牢","凶","癸加辛，网盖天牢，主行动受制、官非难脱，宜低调"],
+ "己癸":["地刑玄武","凶","己加癸，地刑加玄武，主疾病暗昧、防小人暗算与财物遗失"],
+ "癸己":["华盖地户","平","癸加己，华盖临地户，主暗藏转机、宜等待，不宜强行"],
+ "壬辛":["螣蛇相缠","凶","壬加辛，螣蛇相缠，主事多纠缠，纵得吉门也要多费力气"],
+ "辛壬":["凶蛇入狱","凶","辛加壬，凶蛇入狱，主争讼不止、两败俱伤，宜退让"],
+ "庚壬":["小格移位","凶","庚加壬，格而移位，主远行不利、谋事多变，防半途而废"],
+ "壬庚":["太白擒蛇","平","壬加庚，太白擒蛇，主争讼可平、化险为夷，宜主动化解"],
+ "庚丁":["亭亭之格","平","庚加丁，亭亭独立，主因私匿招祸、文书阻滞，防暗事曝光"],
+ "丁庚":["文书阻隔","凶","丁加庚，文书被阻，主消息迟滞、行人未归，防合同纠纷"],
+ "庚乙":["太白逢星","平","庚加乙，太白逢奇星，主退守可安、进取不利，宜守成"],
+ "丙乙":["月奇相佐","吉","丙加乙，月奇佐日奇，主文书光明、谋事顺遂，得人相助"],
+ "乙丙":["奇仪顺遂","吉","乙加丙，奇仪相顺，主谋为得意、贵人提携，宜主动争取"],
+ "丙丁":["星随月转","吉","丙加丁，星随月转，主文书得力、声名远播，利考试求名"],
+ "丁丙":["星奇得使","吉","丁加丙，星奇得月助，主文书大吉、考试得意，利献策"],
+ "乙丁":["奇仪相佐","吉","乙加丁，双奇相佐，主谋事多助、文书可成，利合作"],
+ "丁乙":["人遁吉格","吉","丁加乙，人遁之象，主得人相助、暗中成事，利求人办事"],
+ "戊乙":["青龙得奇","吉","戊加乙，青龙得日奇，主贵人提携、谋事顺遂，宜进取"],
+ "戊丁":["青龙耀明","吉","戊加丁，青龙耀明，主文书光明、见贵得助，利求名谒贵"],
+ "戊辛":["青龙折足","平","戊加辛，青龙折足，主贵人有力难施、事多折损，宜留余地"],
+ "戊壬":["青龙入天牢","凶","戊加壬，青龙入天牢，主贵人受制、事多阻滞，宜缓图"],
+ "己戊":["犬遇青龙","吉","己加戊，犬遇青龙，主谋事得助、门户兴旺，临吉门更佳"],
+ "己丙":["火悖地户","凶","己加丙，火悖地户，主文书差错、暗中有失，防账目纠纷"],
+ "己丁":["朱雀入墓","平","己加丁，朱雀入墓，主文书迟滞、消息沉没，宜缓图"],
+ "己庚":["刑格反吟","凶","己加庚，刑格反吟，主官司反复、事多牵连，防破财"],
+ "己辛":["游魂入墓","凶","己加辛，游魂入墓，主家宅不安、行人迟滞，防阴私之事"],
+ "辛戊":["困龙被伤","凶","辛加戊，困龙被伤，主贵人受制、谋事难成，宜守不宜攻"],
+ "辛丙":["干合悖师","凶","辛加丙，干合悖师，主文书差错、合作生变，因财致讼"],
+ "辛庚":["白虎出力","平","辛加庚，白虎出力，主道路争斗、刀兵之象，防冲突"],
+ "壬戊":["小蛇化龙","吉","壬加戊，小蛇化龙，主男丁发达、谋事渐成，宜进取"],
+ "壬丙":["水蛇入火","凶","壬加丙，水蛇入火，主文书官司、是非缠身，防口舌"],
+ "壬乙":["小蛇得势","平","壬加乙，小蛇得奇势，主暗中有助，宜防反复与小人"],
+ "癸丙":["华盖悖师","凶","癸加丙，华盖悖师，主文书差错、贵人失和，防误会"],
+ "癸乙":["华盖逢星","吉","癸加乙，华盖逢奇星，主暗得贵助、贵人提携，宜静待"],
+ "癸壬":["复见螣蛇","凶","癸加壬，螣蛇复现，主事多反复、虚惊怪异，防纠缠"],
+ "壬癸":["幼女奸淫","凶","壬加癸，阴阳混杂，主家事丑声、暗昧之事，门吉星凶反祸福"],
+ "癸癸":["天网四张","凶","癸加癸，天网四张，主行动受制、事多阻滞，宜静守待时"],
+ "乙乙":["日奇伏吟","平","乙加乙，日奇伏吟，主事多停滞、宜守不宜动，防优柔寡断"],
+ "丙丙":["月奇悖师","平","丙加丙，月奇悖师，主文书反复、消息多变，防急躁误事"],
+ "丁丁":["星奇入太阴","平","丁加丁，星奇入太阴，主文书暗藏、事在暗处，宜密谋"],
+ "戊戊":["青龙伏吟","平","戊加戊，青龙伏吟，主贵人不动、事多迟滞，宜守成等待"],
+ "己己":["地户逢鬼","凶","己加己，地户逢鬼，主病者难愈、事多阴滞，防家宅不安"],
+ "庚庚":["太白同宫","凶","庚加庚，太白同宫，主争斗刑伤、官司缠身，防冲突升级"],
+ "辛辛":["伏吟天庭","平","辛加辛，伏吟天庭，主事多停滞、公事难行，宜缓图"],
+ "壬壬":["螣蛇同宫","凶","壬加壬，螣蛇同宫，主事多缠绕、虚惊不断，防纠缠不清"],
+ "乙戊":["日奇得位","吉","乙加戊，日奇得位，主谋事有靠、贵人相助，宜进取"],
+ "乙壬":["日奇入水","平","乙加壬，日奇入水，主事多漂泊、方向多变，宜随波逐流"],
+ "乙癸":["日奇入网","平","乙加癸，日奇入网，主事多受制、暗中有阻，宜耐心"],
+ "丙壬":["月奇入水","平","丙加壬，月奇入水，主文书漂泊、消息迟滞，防反复"],
+ "丙癸":["月奇入网","凶","丙加癸，月奇入网，主文书受制、贵人失和，防差错"],
+ "丁戊":["星奇得位","吉","丁加戊，星奇得位，主文书得靠、谋事有助，利考试"],
+ "丁己":["星奇入墓","平","丁加己，星奇入地户，主文书暗藏、事多拖延，宜等待"],
+ "戊己":["青龙入地","平","戊加己，青龙入地，主贵人低调、事多内耗，宜守成"],
+ "己乙2":["地户逢星","平","己加乙，地户逢星，主暗中有助，宜守不宜攻"]
+};
+var JI_XING={"戊":3,"己":2,"庚":8,"辛":9,"壬":4,"癸":4};
+var RU_MU={"乙":[2,6],"丙":[6],"丁":[8],"戊":[6],"己":[8],"庚":[8],"辛":[4],"壬":[4],"癸":[2]};
+var QI_DAO_GONG={"乙9":["玉兔当阳","吉"],"丙6":["火烧天门","吉"],"丁1":["朱雀投江","平"],
+  "丙3":["月入雷门","吉"],"乙3":["日出东方","吉"],"丁9":["星奇得位","吉"],
+  "乙1":["日奇入水","平"],"丙9":["月照当空","吉"],"丁3":["星入雷门","平"],
+  "乙6":["日奇入乾","平"],"丙1":["月入水乡","平"],"丁6":["星奇入乾","平"]};
+var HE_PAIRS=[["乙","庚"],["丙","辛"],["丁","壬"],["戊","癸"]];
+function palacePatterns(plate,c){
+  var out=[];
+  if(c.num===5)return out;
+  var tg=c.tian.charAt(0);
+  var gy=GAN_YING[c.tian.charAt(0)+c.earth];
+  if(gy)out.push({name:gy[0],luck:gy[1],palace:c.num,desc:gy[2]});
+  if(c.tian.length>1){
+    var gy2=GAN_YING[c.tian.charAt(1)+c.earth];
+    if(gy2)out.push({name:gy2[0],luck:gy2[1],palace:c.num,desc:gy2[2]+"（天禽兼干）"});
+  }
+  HE_PAIRS.forEach(function(pr){
+    if((tg===pr[0]&&c.earth===pr[1])||(tg===pr[1]&&c.earth===pr[0]))
+      out.push({name:"奇仪相合",luck:"平",palace:c.num,desc:pr[0]+pr[1]+"相合，主人事牵连、合作婚姻之象，合中有情亦有绊"});
+  });
+  c.tian.split("").forEach(function(g){
+    if(JI_XING[g]===c.num)
+      out.push({name:"六仪击刑",luck:"凶",palace:c.num,desc:"六仪"+g+"加临"+c.name+"宫，刑冲之地，主事多刑伤阻滞，纵为值符亦不可用"});
+  });
+  if(c.num===2){
+    var gy3=GAN_YING[tg+plate.earth[5]];
+    if(gy3&&plate.earth[5]!==c.earth)
+      out.push({name:gy3[0],luck:gy3[1],palace:c.num,desc:gy3[2]+"（中宫"+plate.earth[5]+"寄坤）"});
+  }
+  if((tg==="乙"&&"己辛".indexOf(c.earth)>=0)||(tg==="丙"&&"戊庚".indexOf(c.earth)>=0)||(tg==="丁"&&"壬癸".indexOf(c.earth)>=0))
+    out.push({name:"三奇得使",luck:"吉",palace:c.num,desc:tg+"奇加地盘"+c.earth+"，奇得使者，主谋事有人相助、易成"});
+  if(RU_MU[tg]&&RU_MU[tg].indexOf(c.num)>=0){
+    var isQi="乙丙丁".indexOf(tg)>=0;
+    out.push({name:isQi?"三奇入墓":"入墓",luck:"凶",palace:c.num,
+      desc:tg+(isQi?"奇":"仪")+"临"+c.name+"宫入墓，光华被掩，主谋事昏沉，待冲墓填实之时"});
+    if(isQi)out.push({name:"入墓",luck:"凶",palace:c.num,desc:tg+"奇入墓于"+c.name+"宫"});
+  }
+  if(KE[DOOR_ELEM[c.door]]===c.elem)
+    out.push({name:"门迫",luck:"凶",palace:c.num,desc:c.door+"属"+DOOR_ELEM[c.door]+"克"+c.name+"宫"+c.elem+"，门迫宫，主事受压迫、强行则伤"});
+  if(plate.shiPalace===c.num&&c.earth==="丁")
+    out.push({name:"玉女守门",luck:"吉",palace:c.num,desc:"值使"+c.door+"加地盘丁奇，主暗中有人相助、文书得力"});
+  if(tg==="丙"&&c.door==="生门"&&c.earth==="丁")
+    out.push({name:"天遁",luck:"吉",palace:c.num,desc:"丙奇、生门、地盘丁同宫，天遁之格，利求名求财、飞升显达"});
+  if(tg==="乙"&&c.door==="开门"&&c.earth==="己")
+    out.push({name:"地遁",luck:"吉",palace:c.num,desc:"乙奇、开门、地盘己同宫，地遁之格，利藏形、置业、安葬"});
+  if(tg==="丁"&&c.door==="休门"&&c.god==="太阴")
+    out.push({name:"人遁",luck:"吉",palace:c.num,desc:"丁奇、休门、太阴同宫，人遁之格，利求人、密谋、婚嫁"});
+  if(tg==="丙"&&c.door==="生门"&&c.god==="九天")
+    out.push({name:"神遁",luck:"吉",palace:c.num,desc:"丙奇、生门、九天同宫，神遁之格，利出征、远行、扬名"});
+  if(tg==="乙"&&c.door==="杜门"&&c.god==="九地")
+    out.push({name:"鬼遁",luck:"吉",palace:c.num,desc:"乙奇、杜门、九地同宫，鬼遁之格，利躲灾、藏形、暗中行事"});
+  if(tg==="乙"&&c.door==="休门"&&c.num===1)
+    out.push({name:"龙遁",luck:"吉",palace:c.num,desc:"乙奇、休门临坎宫，龙遁之格，利行舟、求财、远行"});
+  if(tg==="乙"&&c.door==="生门"&&c.num===8)
+    out.push({name:"虎遁",luck:"吉",palace:c.num,desc:"乙奇、生门临艮宫，虎遁之格，利招安、守成、置业"});
+  if(tg==="乙"&&c.door==="杜门"&&c.num===4)
+    out.push({name:"风遁",luck:"吉",palace:c.num,desc:"乙奇、杜门临巽宫，风遁之格，利行船、出行、传递消息"});
+  if(tg==="乙"&&c.door==="开门"&&c.num===2)
+    out.push({name:"云遁",luck:"吉",palace:c.num,desc:"乙奇、开门临坤宫，云遁之格，利求雨、出行、谋事"});
+  if(c.star==="天辅"&&DOOR_LUCK[c.door]==="吉")
+    out.push({name:"天辅吉格",luck:"吉",palace:c.num,desc:"天辅文星临"+c.door+"吉门，主文书考试得力、得师长提携"});
+  if((tg==="丙"&&(c.earth==="庚"||c.earth==="辛"))||(tg==="辛"&&(c.tian.indexOf("丙")>=0||(c.num===2&&plate.earth[5]==="丙")))||(c.tian.indexOf("丙")>=0&&c.earth==="庚"))
+    out.push({name:"悖格",luck:"凶",palace:c.num,desc:"丙奇与庚辛金相悖于"+c.name+"宫，悖格之时不宜举事，倒行逆施、纲纪紊乱，防因财致讼"});
+  var qd=QI_DAO_GONG[tg+c.num];
+  if(qd&&"乙丙丁".indexOf(tg)>=0)
+    out.push({name:qd[0],luck:qd[1],palace:c.num,desc:"六"+tg+"到"+c.name+"，名为「"+qd[0]+"」"});
+  if(c.isKong)out.push({name:"空亡",luck:"平",palace:c.num,desc:"此宫逢旬空（"+plate.kong+"），所主之事虚而不实，待填实冲空之时"});
+  if(c.isMa)out.push({name:"马星",luck:"平",palace:c.num,desc:"驿马"+plate.ma+"临此宫，主变动、出行、消息速至"});
+  return out;
+}
+function globalPatterns(ctx){
+  var plate=ctx.plate,p=ctx.p,out=[];
+  if(plate.starOffset===0)out.push({name:"伏吟",luck:"平",palace:0,desc:"九星伏吟，各归本宫，主事多迟滞、宜守不宜动"});
+  if(plate.starOffset===4)out.push({name:"反吟",luck:"凶",palace:0,desc:"九星反吟，各临对宫，主事多反复、来回折腾"});
+  if(plate.doorOffset===0)out.push({name:"伏吟",luck:"平",palace:0,desc:"八门伏吟，各归本宫，主事多停滞、进退两难"});
+  if(plate.doorOffset===4)out.push({name:"反吟",luck:"凶",palace:0,desc:"八门反吟，各临对宫，主事多反复、谋事难定"});
+  if(KE[STEM_ELEM[p.hourStem]]===STEM_ELEM[p.dayStem]&&(p.hourStem%2)===(p.dayStem%2))
+    out.push({name:"五不遇时",luck:"凶",palace:0,desc:"时干"+STEMS[p.hourStem]+"克日干"+STEMS[p.dayStem]+"且阴阳相同，五不遇时，百事不利，宜避此时另择良辰"});
+  return out;
+}
+function allPatterns(ctx){
+  var out=globalPatterns(ctx);
+  for(var q=1;q<=9;q++)if(q!==5)out=out.concat(palacePatterns(ctx.plate,ctx.plate.palaces[q]));
+  return out;
+}
+function doorPalaceRel(c){
+  var de=DOOR_ELEM[c.door],pe=c.elem,r=elemRel(de,pe);
+  if(r==="比和")return{text:c.door+"与"+c.name+"宫同属"+pe+"，门宫比和",luck:"吉"};
+  if(r==="生")return{text:c.door+"（"+de+"）生"+c.name+"宫（"+pe+"），门生宫，泄气于外，利客不利主",luck:"吉"};
+  if(r==="被生")return{text:c.name+"宫（"+pe+"）生"+c.door+"（"+de+"），宫生门，得地之助，利主",luck:"吉"};
+  if(r==="克")return{text:c.door+"（"+de+"）克"+c.name+"宫（"+pe+"），门迫宫，强行多阻",luck:"凶"};
+  return{text:c.name+"宫（"+pe+"）克"+c.door+"（"+de+"），宫克门，门受制于地，事多压抑",luck:"凶"};
+}
+function cellSummary(c){
+  return c.name+"宫（"+c.dir+"）临"+c.god+"、"+c.star+"、"+c.door+"，天盘"+c.tian+"加地盘"+c.earth;
+}
+function cellScore(plate,c){
+  var s=0;
+  if(DOOR_LUCK[c.door]==="吉")s+=2;else if(DOOR_LUCK[c.door]==="凶")s-=2;
+  if(c.isFu)s+=2;if(c.isShi)s+=1;
+  if(["六合","九天","太阴"].indexOf(c.god)>=0)s+=1;
+  if(["白虎","玄武","腾蛇"].indexOf(c.god)>=0)s-=1;
+  if(c.isKong)s-=1;
+  palacePatterns(plate,c).forEach(function(g){if(g.luck==="吉")s+=1;if(g.luck==="凶")s-=1});
+  return s;
+}
+function cellLuckWord(plate,c){
+  if(c.num===5)return"值符居中五宫，统摄全局，宜居中调度、静观其变";
+  var s=cellScore(plate,c);
+  if(s>=3)return"此宫气象偏吉，宜向"+c.dir+"用力，利"+DOOR_KEY[c.door]+"之事";
+  if(s>=1)return"此宫气象小吉，可图"+DOOR_KEY[c.door]+"，顺势而行";
+  if(s<=-3)return"此宫气象偏凶，"+c.dir+"宜避，"+DOOR_KEY[c.door]+"之事多阻，防"+GOD_KEY[c.god]+"之患";
+  if(s<=-1)return"此宫气象小凶，行事宜谨慎，防"+DOOR_KEY[c.door]+"方面的波折";
+  return"此宫吉凶参半，"+DOOR_KEY[c.door]+"之事须看时机，宜稳中求进";
+}
+function doorDoorText(a,b){
+  var la=DOOR_LUCK[a],lb=DOOR_LUCK[b];
+  var core=a.replace("门","")+"加"+b.replace("门","");
+  if(la==="吉"&&lb==="吉")return core+"：双吉门相加，主"+DOOR_KEY[a]+"与"+DOOR_KEY[b]+"两相得益，谋事顺遂，宜进取";
+  if(la==="吉"&&lb==="凶")return core+"：吉门加凶门，先吉后阻，主"+DOOR_KEY[a]+"之事中途生变，宜见好就收";
+  if(la==="凶"&&lb==="吉")return core+"：凶门加吉门，先难后易，主"+DOOR_KEY[a]+"之困终有转机，宜坚持待时";
+  if(la==="凶"&&lb==="凶")return core+"：双凶门相加，主"+DOOR_KEY[a]+"与"+DOOR_KEY[b]+"俱不利，宜避其锋、另择时机";
+  return core+"：门气平和，主"+DOOR_KEY[a]+"之事不温不火，须借星神之力推进";
+}
+function doorGanText(door,gan){
+  var gi=STEMS.indexOf(gan),ge=STEM_ELEM[gi],de=DOOR_ELEM[door],r=elemRel(de,ge);
+  var qi="乙丙丁".indexOf(gan)>=0?"三奇之一，主文书贵人":("戊己庚辛壬癸".indexOf(gan)>=0?"六仪之一，主根基人事":"");
+  var rel=r==="生"?"门生干，气泄于外，利客":r==="被生"?"干生门，得干之助，利主":
+    r==="克"?"门克干，事多压迫":r==="被克"?"干克门，门受制，事多阻滞":"门干比和，事多顺遂";
+  return door.replace("门","")+"加"+gan+"："+gan+"为"+qi+"，"+rel+"，主"+DOOR_KEY[door]+"之事"+
+    (DOOR_LUCK[door]==="吉"?"可为，宜主动":DOOR_LUCK[door]==="凶"?"多阻，宜谨慎":"须看时机");
+}
+/* 预测师落款：设置里开启后，分析/分类文本末尾自动附上（导出、复制、打印同带） */
+function signatureLines(){
+  try{
+    if(typeof settings==="undefined"||!settings.signatureOn)return[];
+    var nm=String(settings.signerName||"").trim(),ph=String(settings.signerPhone||"").trim();
+    if(!nm&&!ph)return[];
+    var out=[{t:"————————————",c:"signature-sep"}];
+    if(nm)out.push({t:"预测师："+nm,c:"signature"});
+    if(ph)out.push({t:"联系电话："+ph,c:"signature"});
+    return out;
+  }catch(e){return[]}
+}
+/* ================= 分析生成 ================= */
+var WEEK=["日","一","二","三","四","五","六"];
+function fmtMs(ms){
+  var d=new Date(ms);
+  return (d.getUTCMonth()+1)+"-"+d.getUTCDate()+" "+("0"+d.getUTCHours()).slice(-2)+":"+("0"+d.getUTCMinutes()).slice(-2);
+}
+function asciiBoard(ctx){
+  var plate=ctx.plate,order=[4,9,2,3,5,7,8,1,6];
+  function pad(s,n){s=String(s);var w=0;for(var i=0;i<s.length;i++)w+=s.charCodeAt(i)>127?2:1;
+    while(w<n){s+=" ";w++}return s}
+  var rows=[];
+  for(var r=0;r<3;r++){
+    var cells=order.slice(r*3,r*3+3).map(function(q){
+      var c=plate.palaces[q];
+      if(q===5)return["","","","中５　"+c.earth];
+      var di=c.earth+(q===2?"┄"+plate.earth[5]:"");
+      var star=c.star==="天芮"?"芮禽":c.star;
+      return[c.god,star+"　"+c.tian,c.door,c.name+" "+q+"　"+di];
+    });
+    for(var i=0;i<4;i++)rows.push("│"+cells.map(function(c){return pad(c[i],14)}).join("│")+"│");
+    if(r<2)rows.push("├──────────────┼──────────────┼──────────────┤");
+  }
+  return "┌──────────────┬──────────────┬──────────────┐\n"+rows.join("\n")+
+    "\n└──────────────┴──────────────┴──────────────┘";
+}
+/* 实战提示：门/星/神组合给可操作结论（自撰） */
+var DOOR_ACTION={
+ "开门":"宜见贵人、谈判签约、开业求职，忌闭门守成、错失时机",
+ "休门":"宜休整蓄势、和谈安居、疗养求和，忌急攻冒进、逞强争胜",
+ "生门":"宜求财置业、经营投入、开拓生路，忌借贷担保、贪多冒进",
+ "伤门":"宜讨债索取、竞技比拼、手术决断，忌出行婚嫁、与人争执",
+ "杜门":"宜保密修造、钻研技术、躲灾避祸，忌张扬求名、公开竞争",
+ "景门":"宜考试献策、发布消息、展示才华，忌口舌争吵、文书马虎",
+ "死门":"宜了结旧事、处理地产、断舍离清账，忌求财婚嫁、追加投入",
+ "惊门":"宜辩论诉讼、先声夺人、查清真相，忌安居嫁娶、轻信传言"};
+var STAR_ACTION={
+ "天蓬":"利流动远行、贸易求财，忌固守一隅坐等机会",
+ "天芮":"事多牵连拖延，先理清包袱再推进，急不得",
+ "天冲":"行动力强、利抢占先机，谋定后动防鲁莽惹祸",
+ "天辅":"借师长平台之力，利读书考试策划，忌单打独斗",
+ "天禽":"关乎大局与核心人物，宜从全局着眼调度",
+ "天心":"宜谋划决断、求医问药，防多谋少动错失时机",
+ "天柱":"宜防守守关、破旧立新，少说多做防口舌惊扰",
+ "天任":"宜托付守成、积累家业，急事须提前布局",
+ "天英":"宜展示才华、求名求声，收敛脾气防口快坏事"};
+var GOD_ACTION={
+ "值符":"有贵人靠山可借力，行事须光明正大才借得到",
+ "腾蛇":"防虚惊反复与纠缠，先核实再行动，不要被表象吓住",
+ "太阴":"宜暗中布局、低调推进，防被人暗中算计",
+ "六合":"宜合作撮合、谈判签约，留面子讲情分效果更佳",
+ "白虎":"防道路凶险、冲突血光，此方宜避、行事小心",
+ "玄武":"防小人欺诈、财物遗失，凡事留凭证多核实",
+ "九地":"宜守成积蓄、后发制人，急事难速成须留足时间",
+ "九天":"宜高调进取、远行扬名，防好高骛远根基不牢",
+ "勾陈":"防牵连拖延、旧事牵绊，先耐心梳理关系",
+ "太常":"按礼数情面行事多得助力，防安于现状",
+ "朱雀":"文书言语须谨慎，防口舌是非与消息虚假"};
+function palaceActionTip(plate,c,ws){
+  var sc=cellScore(plate,c);
+  var tier=sc>=3?"此宫气象上佳，是全盘可倚重之宫":sc>=1?"此宫气象小吉，可以用力":
+    sc<=-3?"此宫气象偏凶，宜避不宜用":sc<=-1?"此宫气象小凶，用之须谨慎":
+    "此宫吉凶参半，须看时机而用";
+  var t="实战提示："+tier+"。向"+c.dir+"："+DOOR_ACTION[c.door]+"；"+
+    STAR_ACTION[c.star]+"；"+GOD_ACTION[c.god]+"。";
+  if(c.isFu)t+="值符临宫，贵人助力在此方，重要事项可向此方求助、见上层人物。";
+  if(c.isShi)t+="值使临宫，事情推进的枢纽在此，执行落地宜从此方入手。";
+  if(c.isKong)t+="逢空亡，所主之事一时落空，待填实冲空之时再动，不要在此方下重注。";
+  if(c.isMa)t+="马星临宫，变动与消息在此方，宜动不宜静，远行与消息速至。";
+  var qi=c.tian.split("").filter(function(g){return "乙丙丁".indexOf(g)>=0})[0];
+  if(qi)t+="天盘"+qi+"奇临宫，文书贵人有助，签约、考试、求人可借此宫之气。";
+  var dState=ws[DOOR_ELEM[c.door]];
+  t+=(dState==="旺"||dState==="相")?"门气当令，宜速办速决，拖久反泄气。":
+     (dState==="囚"||dState==="死")?"门气失令，宜缓图待时，强行推进多半事倍功半。":
+     "门气平缓，宜按部就班，不必抢时。";
+  return t;
+}
+function palaceDetailLines(ctx,c,detail){
+  var plate=ctx.plate,ws=wangShuai(ctx.p.monthElem),lines=[];
+  function L(t,cl){lines.push({t:t,c:cl||""})}
+  L("【"+c.name+"宫-"+c.dir+"】"+(c.isFu?"　值符临宫":"")+(c.isShi?"　值使临宫":"")+
+    (c.isKong?"　空亡":"")+(c.isMa?"　马星":""),"ahead");
+  var dState=ws[DOOR_ELEM[c.door]];
+  L("◎"+c.door+"："+DOOR_LUCK[c.door]+"门，属"+DOOR_ELEM[c.door]+"。"+(detail?DOOR_LONG[c.door]:"主"+DOOR_KEY[c.door]+"。"));
+  L("状态："+dState+"。"+c.door+"主"+DOOR_KEY[c.door]+"，"+STATE_DESC[dState]+
+    (DOOR_LUCK[c.door]==="吉"&&(dState==="旺"||dState==="相")?"，吉门得令，吉气更盛":
+     DOOR_LUCK[c.door]==="凶"&&(dState==="旺"||dState==="相")?"，凶门得令，凶气更盛，尤须避忌":
+     DOOR_LUCK[c.door]==="吉"&&(dState==="囚"||dState==="死")?"，吉门失令，吉气打折，不可全恃":"")+"。");
+  var rel=doorPalaceRel(c);
+  L("生克："+rel.text+"，"+rel.luck+"。",rel.luck==="吉"?"good":"bad");
+  var sState=ws[STAR_ELEM[c.star]];
+  L("☆"+c.star+"星：属"+STAR_ELEM[c.star]+"。"+(detail?STAR_LONG[c.star]:"主"+STAR_KEY[c.star]+"。"));
+  L("状态："+sState+"。"+c.star+"主"+STAR_KEY[c.star]+"，"+STATE_DESC[sState]+"。");
+  if(c.star==="天芮"&&c.tian.length>1){
+    var qState=ws["土"];
+    L("☆天禽星：属土，寄坤随芮。"+(detail?STAR_LONG["天禽"]:"主中正统摄。"));
+    L("状态："+qState+"。天禽主中正统摄，"+STATE_DESC[qState]+"。");
+  }
+  var gState=ws[GOD_ELEM[c.god]];
+  L("▲"+c.god+"：属"+GOD_ELEM[c.god]+"。"+(detail?GOD_LONG[c.god]:"主"+GOD_KEY[c.god]+"。"));
+  L("状态："+gState+"。"+c.god+"主"+GOD_KEY[c.god]+"，"+STATE_DESC[gState]+"。");
+  palacePatterns(plate,c).forEach(function(g){
+    L("◆"+g.name+"："+g.desc+"。",g.luck==="吉"?"good":g.luck==="凶"?"bad":"warn");
+  });
+  var nativeDoor=DOOR_NATIVE[c.num];
+  if(nativeDoor&&nativeDoor!==c.door)L("◆"+doorDoorText(c.door,nativeDoor)+"。");
+  L("◆"+doorGanText(c.door,c.tian.charAt(0))+"。");
+  if(c.tian.length>1)L("◆"+doorGanText(c.door,c.tian.charAt(1))+"（兼干）。");
+  L(palaceActionTip(plate,c,ws));
+  L("本宫小结："+cellLuckWord(plate,c)+"。");
+  return lines;
+}
+function fuZhanLines(ctx){
+  var plate=ctx.plate,p=ctx.p,lines=[];
+  function L(t){lines.push({t:t,c:""})}
+  function luckOf(c){return c?cellScore(plate,c):0}
+  function word(s){return s>=2?"偏吉":s<=-2?"偏凶":"平平"}
+  var dayStem=STEMS[p.dayStem],hourStem=STEMS[p.hourStem];
+  var dayPal=palaceOfTianGan(plate,dayStem==="甲"?plate.yi:dayStem);
+  var hourPal=palaceOfTianGan(plate,hourStem==="甲"?plate.yi:hourStem);
+  var sheng=palaceOfDoor(plate,"生门"),kai=palaceOfDoor(plate,"开门"),
+      xiu=palaceOfDoor(plate,"休门"),jing=palaceOfDoor(plate,"景门"),
+      jingMen=palaceOfDoor(plate,"惊门"),si=palaceOfDoor(plate,"死门"),
+      rui=palaceOfStar(plate,"天芮"),fu=palaceOfStar(plate,"天辅"),
+      zhu=palaceOfStar(plate,"天柱"),peng=palaceOfStar(plate,"天蓬"),
+      he=palaceOfGod(plate,"六合"),xuan=palaceOfGod(plate,"玄武"),
+      fuPal=plate.palaces[plate.fuPalace];
+  L("【附占速断】","ahead");
+  var relDH=dayPal&&hourPal?elemRel(hourPal.elem,dayPal.elem):"比和";
+  L("胜败："+(relDH==="生"?"事来就人，我方占先，宜主动出击":relDH==="克"?"事克于人，对方势强，宜守不宜攻":
+    relDH==="被克"?"人能制事，我方有制胜之机，宜把握主动":relDH==="被生"?"人生事，须费力争取，胜负在人为":"势力相等，胜负看临场发挥")+"。");
+  L("虚实："+(xuan&&xuan.isKong?"玄武逢空，消息多虚，须核实再信":xuan?"玄武临"+xuan.name+"宫，"+xuan.dir+"方向防虚诈暗昧":"消息虚实参半，宜多方印证")+"。");
+  var rainy=(zhu&&(zhu.elem==="水"||DOOR_ELEM[zhu.door]==="水"))||(plate.palaces[1].door==="休门")||(peng&&peng.num===1);
+  L("天时："+(rainy?"雨师得水气，近日有雨象，出行带伞":"水气不显，近日以晴或多云为主，雨象不强")+"。");
+  L("地理：生门临"+sheng.name+"宫（"+sheng.dir+"），"+(luckOf(sheng)>=1?"地气旺盛，宜向此方置业安家":"地气平平，择地宜再参看山水形势")+"。");
+  L("人事：六合临"+(he?he.name:"中")+"宫（"+(he?he.dir:"中央")+"），"+(luckOf(he)>=1?"人事和合，多得撮合之人":"人事多磨合，凡事留三分余地")+"。");
+  L("家宅："+(luckOf(sheng)>=2?"生门气象佳，家宅兴旺，宜添丁进财":luckOf(sheng)<=-2?"生门气象弱，家宅宜静守，防破耗口舌":"家宅平稳，守成即可，防小口舌")+"。");
+  L("官禄：开门临"+kai.name+"宫，值符临"+fuPal.name+"宫，"+(luckOf(kai)>=1?"官禄有望，宜见贵人、主动争取":"官禄一时未显，宜潜伏待时、积累资历")+"。");
+  L("应试：天辅临"+fu.name+"宫，景门临"+jing.name+"宫，"+(luckOf(fu)>=1&&!fu.isKong?"文星得力，发挥顺遂，有望高中":"文星气象平平，须防粗心，宜提前准备、稳扎稳打")+"。");
+  L("求财：生门临"+sheng.name+"宫（"+sheng.dir+"），"+(sheng.isKong?"逢空亡，财来财去一时落空，宜守不宜投":
+    luckOf(sheng)>=1?"财路顺畅，宜向"+sheng.dir+"求财，见好就收":"财宫偏弱，求财宜守，防借贷纠纷")+"。");
+  var yiP=palaceOfTianGan(plate,"乙"),gengP=palaceOfTianGan(plate,"庚");
+  L(yiP&&gengP&&he?("婚姻：乙临"+yiP.name+"宫，庚临"+gengP.name+"宫，六合临"+he.name+"宫，"+
+    (yiP.num===gengP.num?"男女同宫，相合之象，婚事可成":
+     elemRel(yiP.elem,gengP.elem)==="生"||elemRel(yiP.elem,gengP.elem)==="被生"?"男女相生，有情易合，宜顺水推舟":
+     "男女相克，多争执，婚事宜缓、防口舌")+"。"):"婚姻：乙庚一入中宫，男女之事在暗处，宜静观其变。");
+  L("胎产：天芮临"+rui.name+"宫，"+(luckOf(rui)>=1?"胎气平稳，产程顺遂":"胎气须留意，宜按时产检、静养待产")+"（仅作参考，以医生意见为准）。");
+  L("疾病：天芮临"+rui.name+"宫，死门临"+si.name+"宫，"+(luckOf(rui)<=-2?"病势偏重，须及时就医、不可拖延":
+    luckOf(rui)>=1?"病势可控，调养得当可渐愈":"病势平平，宜早治早调，防拖成慢性")+"（仅作参考，以医生诊断为准）。");
+  L(xuan?("失物："+xuan.god+"临"+xuan.name+"宫（"+xuan.dir+"），"+(xuan.isKong?"逢空亡，失物难寻，多半已离原处":"失物多在"+xuan.dir+"方向，速寻可得")+"。"):"失物：玄武入中宫，失物多在原处附近，仔细翻找。");
+  var maPal=plate.palaces[plate.maPalace];
+  L("远信：马星"+plate.ma+"临"+maPal.name+"宫，景门临"+jing.name+"宫，"+
+    (jing.isKong?"消息逢空，远信迟滞，须耐心等待":"消息将至，"+maPal.dir+"方向有动静，近日可得音信")+"。");
+  L("出行：休门临"+xiu.name+"宫（"+xiu.dir+"），生门临"+sheng.name+"宫（"+sheng.dir+"），"+
+    (luckOf(xiu)>=luckOf(sheng)?"宜出"+xiu.dir+"，途中平安":"宜出"+sheng.dir+"，途中多有进益")+"，避开死门惊门方位。");
+  L("官司：惊门临"+jingMen.name+"宫"+(gengP?"，庚临"+gengP.name+"宫":"，庚入中宫")+"，"+
+    (luckOf(jingMen)>=1?"诉讼占先，宜据理力争":"诉讼不利，宜和解退让、防刑伤破财")+"。");
+  L("田禾：生门临"+sheng.name+"宫，"+(luckOf(sheng)>=1?"田禾丰茂，年成可期":"田禾平平，须防旱涝虫害，勤加照料")+"。");
+  var scored2=[1,2,3,4,6,7,8,9].map(function(q){return{c:plate.palaces[q],s:cellScore(plate,plate.palaces[q])}})
+    .sort(function(a,b){return b.s-a.s});
+  L("方位宜忌：宜往"+scored2[0].c.dir+"（"+scored2[0].c.name+"宫，"+scored2[0].c.door+"）、"+
+    scored2[1].c.dir+"（"+scored2[1].c.name+"宫，"+scored2[1].c.door+"）办事出行；忌往"+
+    scored2[scored2.length-1].c.dir+"（"+scored2[scored2.length-1].c.name+"宫，"+
+    scored2[scored2.length-1].c.door+"），此方防"+GOD_KEY[scored2[scored2.length-1].c.god]+"之患。");
+  var kongNames=plate.kongPalaces.map(function(q){return PALACE[q][0]+q+"宫"}).join("、");
+  L("应期参考：值使"+plate.zhiShiDoor+"落"+plate.palaces[plate.shiPalace].name+"宫，事情推进的应期多在值使宫当令之时；"+
+    "空亡在"+kongNames+"，所主之事待填实冲空之日时方有落实；马星"+plate.ma+"临"+maPal.name+
+    "宫，变动消息多在马星冲动之时。近事看时辰日辰，远事看月令与节气交接。");
+  return lines;
+}
+function buildAnalysis(ctx,detail){
+  var p=ctx.p,plate=ctx.plate,lines=[];
+  function L(t,c){lines.push({t:t,c:c||""})}
+  L("奇门遁甲排盘分析","atitle");
+  L((ctx.name||"某人")+(ctx.thing?"　占问："+ctx.thing:"")+"　地点："+(ctx.place||"未知地"),"asub");
+  var ws=wangShuai(p.monthElem);
+  var wsText=["水","木","金","土","火"].map(function(e){return e+ws[e]}).join("-");
+  var weekday=WEEK[new Date(Date.UTC(ctx.y,ctx.m-1,ctx.d)).getUTCDay()];
+  L("奇门盘式："+plate.styleName+(plate.style==="fei"?" · 飞盘":" · 转盘")+" · "+
+    (plate.manualUsed?"手工定局（"+(plate.dun===1?"阳遁":"阴遁")+plate.ju+"局）":plate.dingNote)+
+    "　占问事宜："+(ctx.thing||"关心的事情"),"meta");
+  L("求测人："+(ctx.name||"某人")+"　预测地："+(ctx.place||"未知地")+
+    (ctx.geo?"（经度"+ctx.geo.lon+"°，纬度"+ctx.geo.lat+"°"+
+      (ctx.geo.coordLevel==="city"&&ctx.place&&ctx.place.split("-").length>=3?"，区县坐标用市级坐标":"")+"）":""),"meta");
+  if(plate.customNote)L(plate.customNote,"meta");
+  L("公历："+ctx.y+"年"+ctx.m+"月"+ctx.d+"日"+ctx.hh+"时"+("0"+ctx.mm).slice(-2)+"分，星期"+weekday+"（北京时间）","meta");
+  if(ctx.solarNote)L(ctx.solarNote,"meta");
+  if(ctx.lunar)L("农历："+ctx.lunar+" "+BRANCHES[p.hourBranch]+"时","meta");
+  L("节气："+p.term+" "+fmtMs(p.prevMs)+"　"+p.nextTerm+" "+fmtMs(p.nextMs)+"　（"+wsText+"）","meta");
+  L("干支："+p.year+"年　"+p.month+"月　"+p.day+"日　"+p.hour+"时","meta");
+  L("空亡：年"+p.kongYear+"　月"+p.kongMonth+"　日"+p.kongDay+"　时"+p.kongHour,"meta");
+  L((plate.dun===1?"阳遁":"阴遁")+plate.ju+"局，旬首："+plate.xunHead+"（"+plate.yi+"），符头："+plate.futou+"，"+YUAN_NAME[plate.yuan]+
+    (plate.manualUsed?"（手工定局，自动定局为"+plate.dingNote+"）":""),"meta");
+  L("值符"+plate.zhiFuStar+"落"+plate.fuRaw+"宫"+(plate.fuRaw===5?"（寄坤二宫）":"")+
+    "，值使"+plate.zhiShiDoor+"落"+plate.shiRaw+"宫"+(plate.shiRaw===5?"（寄坤二宫）":"")+
+    "，空亡"+plate.kong+"，马星"+plate.ma+"在"+PALACE[plate.maPalace][0]+plate.maPalace+"宫","meta");
+  if(plate.style==="fei")L("飞宫小奇门：九星飞宫（含天禽）、八门飞布跳中五、九神飞布，中五宫临"+
+    plate.palaces[5].god+"、"+plate.palaces[5].star+"，天盘"+plate.palaces[5].tian+"加地盘"+plate.palaces[5].earth+"。","meta");
+  L("@@ASCII@@","ascii");
+  /* 综合判断 */
+  var pats=allPatterns(ctx);
+  var ji=pats.filter(function(g){return g.luck==="吉"});
+  var xiong=pats.filter(function(g){return g.luck==="凶"});
+  function fmtPats(arr){
+    var seen={},out=[];
+    arr.forEach(function(g){
+      var s=g.name+(g.palace?"("+g.palace+"宫)":"(全盘)");
+      if(!seen[s]){seen[s]=1;out.push(s)}
+    });
+    return out.length?out.join("、"):"无";
+  }
+  var score=ji.length*2-xiong.length*2;
+  for(var q=1;q<=9;q++)if(q!==5)score+=DOOR_LUCK[plate.palaces[q].door]==="吉"?1:DOOR_LUCK[plate.palaces[q].door]==="凶"?-1:0;
+  var verdict=score>=4?"偏吉":score<=-4?"偏凶":"吉凶参半";
+  L("【综合判断】","ahead");
+  L("综合分析整个遁甲盘，考量吉凶格局、每宫星门神奇仪的组合关系，判断此盘："+verdict+"。");
+  L("吉格："+fmtPats(ji),"good");
+  L("凶格："+fmtPats(xiong),"bad");
+  var dayStem=STEMS[p.dayStem],hourStem=STEMS[p.hourStem];
+  var dayPal=palaceOfTianGan(plate,dayStem==="甲"?plate.yi:dayStem);
+  var hourPal=palaceOfTianGan(plate,hourStem==="甲"?plate.yi:hourStem);
+  if(dayPal&&hourPal)
+    L("日干"+dayStem+"（求测人）落"+dayPal.name+dayPal.num+"宫，时干"+hourStem+"（所占之事）落"+
+      hourPal.name+hourPal.num+"宫，两宫"+
+      (dayPal.num===hourPal.num?"同宫，人事相合，事在人为":
+       elemRel(hourPal.elem,dayPal.elem)==="生"?"事生人，事来就人，较为省力":
+       elemRel(dayPal.elem,hourPal.elem)==="生"?"人生事，人去就事，多费心力":
+       elemRel(hourPal.elem,dayPal.elem)==="克"?"事克人，事多压人，须费周折":
+       elemRel(dayPal.elem,hourPal.elem)==="克"?"人克事，人能制事，主动可成":"比和，人事相得")+"。");
+  L("值符"+plate.zhiFuStar+"临"+plate.palaces[plate.fuPalace].name+"宫（"+plate.palaces[plate.fuPalace].dir+"），"+
+    cellLuckWord(plate,plate.palaces[plate.fuPalace])+"；值使"+plate.zhiShiDoor+"临"+
+    plate.palaces[plate.shiPalace].name+"宫（"+plate.palaces[plate.shiPalace].dir+"），"+
+    cellLuckWord(plate,plate.palaces[plate.shiPalace])+"。");
+  globalPatterns(ctx).forEach(function(g){
+    L("◆"+g.name+"："+g.desc+"。",g.luck==="吉"?"good":g.luck==="凶"?"bad":"warn");
+  });
+  L(verdict==="偏吉"?"总的来说，此盘吉格多于凶格，谋事宜主动进取，借值符贵人之力、向吉门方位用力，可望成事。":
+    verdict==="偏凶"?"总的来说，此盘凶格偏多，谋事宜守不宜攻，先避锋芒、化解凶格所指之处，待时机转好再动。":
+    "总的来说，此盘吉凶参半，成败在细节与时机，宜借吉门吉格推进、避开凶格落宫，稳中求进。","warn");
+  var scored=[1,2,3,4,6,7,8,9].map(function(q){return{c:plate.palaces[q],s:cellScore(plate,plate.palaces[q])}})
+    .sort(function(a,b){return b.s-a.s});
+  var best=scored[0].c,worst=scored[scored.length-1].c;
+  function doorDir(door){var c=palaceOfDoor(plate,door);return c?c.dir+"（"+c.name+"宫）":"中宫"}
+  L("行动建议：全盘最可用的是"+best.name+"宫（"+best.dir+"，"+best.god+"、"+best.star+"、"+best.door+
+    "），重要事项宜向此方安排、借此宫之气推进；最须回避的是"+worst.name+"宫（"+worst.dir+"，"+
+    worst.god+"、"+worst.star+"、"+worst.door+"），此方忌"+DOOR_KEY[worst.door]+"之事，防"+
+    GOD_KEY[worst.god]+"之患。三吉门方位：开门在"+doorDir("开门")+"、休门在"+doorDir("休门")+
+    "、生门在"+doorDir("生门")+"，出行办事优先选吉门方位；死门在"+doorDir("死门")+"、惊门在"+
+    doorDir("惊门")+"、伤门在"+doorDir("伤门")+"，此三方寻常事宜避。值符在"+
+    plate.palaces[plate.fuPalace].dir+"，求贵人、见上层人物可向此方。","warn");
+  /* 八宫速览 */
+  L("【八宫速览】","ahead");
+  [6,1,8,3,4,9,2,7].forEach(function(q){
+    var c=plate.palaces[q],rel=doorPalaceRel(c);
+    var names=palacePatterns(plate,c).filter(function(g){return g.luck!=="平"})
+      .map(function(g){return g.name}).join("、");
+    L(c.name+"宫（"+c.dir+"）："+c.god+"、"+c.star+"、"+c.door+"，天"+c.tian+"地"+c.earth+"，"+
+      rel.text.split("，").slice(-1)[0]+"。"+(names?"格局："+names+"。":"")+cellLuckWord(plate,c)+"。");
+  });
+  /* 逐宫 */
+  [1,2,3,4,6,7,8,9].forEach(function(q){
+    lines=lines.concat(palaceDetailLines(ctx,plate.palaces[q],detail));
+  });
+  lines=lines.concat(fuZhanLines(ctx));
+  L("注：以上断语按"+plate.styleName+(plate.manualUsed?"、手工定局":("、"+plate.dingNote))+
+    "生成，仅供传统文化参考，不作决策依据；问疾病请以医生诊断为准。","dim");
+  lines=lines.concat(signatureLines());
+  return lines;
+}
+/* ---- 十二个分类断语（用神/断法/应期/注意事项均为自撰） ---- */
+var CATEGORIES=["求财","婚姻","疾病","工作","考试","诉讼","天气","出行","行人","股票","彩票","开业"];
+var CAT_GUIDE={
+ "求财":{yong:"生门为财源、戊为资本、开门为事业正财、日干为求财之人；兼看天蓬流动之财、六合合作之财、玄武暗财。",
+  fa:"生门旺相临吉星吉神、与日干相生，主财可得；生门空亡入墓、临死门惊门，主财落空或破耗。戊落宫看本金安危，戊逢空亡入墓防资金被套。开门与生门相生主事业带财，相克主事业耗财。门迫、击刑、刑格临财宫，纵有财象也要防纠纷。",
+  ying:"近财看生门宫当令之日时、空亡填实之期；远财看月令生扶生门五行之月。马星临财宫主财来速、去也速，宜速战速决、见好就收。",
+  note:"求财先看本金宫再看财源宫；借贷担保、合伙分账须留凭证。玄武临财宫防被骗，腾蛇临财宫防反复变卦。"},
+ "婚姻":{yong:"乙为女方、庚为男方、六合为媒人婚姻、日干为问者；兼看休门和合之气、丁奇文书婚约。",
+  fa:"乙庚相生或同宫主有情易合，相克主多争执。六合临吉门吉星婚事易成，临惊门死门多波折。乙临惊门防口舌，庚临伤门防争斗。乙庚一方空亡，主心意未定或婚期拖延。乙庚相合主牵连深、难舍难分。",
+  ying:"婚期多应在六合宫、乙庚宫当令或空亡填实之月；马星动主婚事有变，或远嫁远娶。",
+  note:"问婚先分清问的是成婚、感情还是婚后；第三者看丁奇与玄武落宫。断语只作参考，感情终究靠两人经营。"},
+ "疾病":{yong:"天芮为病星、死门为病势、天心为医药、日干为病人；兼看乙奇为药、伤门惊门主手术外伤。",
+  fa:"天芮落宫五行参病位：金主肺与呼吸、木主肝胆筋骨、水主肾与泌尿、火主心与血液、土主脾胃。天芮旺相临凶门凶神病势偏重，休囚临吉门病势较轻。死门临白虎腾蛇防加重反复。天心临吉门得良医，临空亡医药一时难寻。日干宫得生扶，病人元气尚足。",
+  ying:"病愈多应在天心、乙奇宫当令，或天芮宫受克受制之时；久病看月令，急病看日时。",
+  note:"奇门断病只作传统文化参考，不能替代检查诊断；身体不适及时就医，急症不要等应期。"},
+ "工作":{yong:"开门为事业职位、值符为领导靠山、值使为执行推进、日干为求职或在职之人；兼看六合同事合作、景门面试消息。",
+  fa:"开门旺相临值符吉星，主得提携、职位稳固；开门空亡，主工作一时难定或职位虚设。开门临惊门防口舌是非，临伤门防竞争激烈。日干与开门相生主工作顺心，相克主压力偏大。值使临吉门推进顺畅，临死门推进迟滞。",
+  ying:"入职变动多应在开门宫当令、空亡填实之月；马星临开门主工作变动、出差调动。",
+  note:"求职面试方位可参开门、值符落宫方向；跳槽先看开门与日干生克，不要只看一时吉凶。"},
+ "考试":{yong:"天辅为文星、景门为考场试卷、丁奇为文书证件、日干为考生；兼看值符考官贵人、六合录取名额。",
+  fa:"天辅、景门、丁奇三者气象佳、临吉门吉神，主发挥顺遂；任一空亡入墓，防发挥失常、证件差错。景门临惊门防临场紧张，临腾蛇防思路反复。丁奇临吉宫文书得力，临死门文书沉滞。值符临景门、天辅，得考官赏识。",
+  ying:"放榜录取多应在景门、天辅宫当令或空亡填实之时；马星动主消息速至。",
+  note:"考前检查证件文书（丁奇），临场先易后难；断语助心态，成绩终究靠平时积累。"},
+ "诉讼":{yong:"惊门为官司口舌、庚为对方与阻隔、开门为官府法官、日干为我方；兼看值符官方靠山、六合调解和解。",
+  fa:"日干宫得生扶、惊门气象不弱，主我方占先；庚旺相临白虎，主对方强硬难缠。开门临值符得官方助力，临玄武防暗箱与伪证。刑格、击刑临宫主刑伤破财。六合临吉门宜调解，临死门调解难成。",
+  ying:"判决结案多应在开门、惊门宫当令或空亡填实之月；反吟主反复上诉，伏吟主久拖不决。",
+  note:"证据文书看丁奇景门，务必齐全留痕；能和解时参看六合宫，不要意气用事。"},
+ "天气":{yong:"天柱为雨师、坎宫为水之本宫、天蓬为水星、休门为水门；兼看景门火气主晴、九天主高空云气、九地主阴沉。",
+  fa:"雨师临水宫水门、天蓬归坎、休门临坎，水气旺盛主雨；景门旺相临火宫、雨师临火宫主晴热。腾蛇临宫主云雾怪异，玄武临宫主阴雨连绵。九地临水宫阴沉难晴，九天临火宫放晴可期。",
+  ying:"雨多应在水气宫当令之日时、马星冲动之时；久晴转雨看火气宫转衰之期。",
+  note:"天气断法看大势、不看精确时辰；出行农事请以气象预报为准，奇门只作参看。"},
+ "出行":{yong:"休门为出行平安、生门为途中进益、开门为办事通达、日干为出行之人、马星为动象；兼看值符贵人方位，死门、惊门、伤门为忌方。",
+  fa:"休、生、开三吉门落宫方位为宜往方向，临吉星吉神途中顺遂；死、惊、伤三凶门方位宜避，临白虎防道路凶险，临玄武防失物被骗。日干宫与休门宫相生主此行省力，相克主多费周折。马星临吉宫行动迅速，临空亡行程易变。",
+  ying:"出发宜选吉门当令、马星冲动之时；行程延误多应在空亡宫填实之日再动身。",
+  note:"远行先看日干宫与马星宫，近行看休门方位；重要出行可用「奇门选择」查找吉时吉方。"},
+ "行人":{yong:"时干为行人、日干为问者、景门为消息、马星为归象；兼看玄武主暗昧失联、六合主有人照应、休门主安歇之处。",
+  fa:"时干宫得生扶、临吉门，主行人在外平安；时干空亡，主音信迟滞或归期未定。马星与时干同宫或相生主速归，马星空亡主迟归。景门临吉星消息将至，临死门消息沉滞。时干生日干主行人心系家中，时干克日干主在外有阻。",
+  ying:"归期多应在时干宫、马星宫当令或空亡填实冲空之日时；近问看日时，远问看月令。",
+  note:"问行人先分清是等归、寻人还是问平安；失联寻人请同时报警求助，不要只等断语。"},
+ "股票":{yong:"生门为财气盈亏、开门为市场大势、天蓬为资金流动、戊为本金、日干为投资者；兼看景门消息面、惊门恐慌情绪。",
+  fa:"生门旺相临吉星、与日干相生，主财气顺；生门空亡入墓，主行情落空、资金被套。开门气象看大势：临惊门主市场恐慌，临景门主消息面活跃。天蓬临吉宫资金流动顺，临玄武防暗箱与假消息。戊落宫看本金安危，戊临死门防深度被套。",
+  ying:"行情转折多应在生门、开门宫当令或空亡填实之时；马星临财宫主波动剧烈，宜快进快出。",
+  note:"奇门看股票只作象意参考，不是投资建议；仓位与止损靠纪律，不要因一盘断语重仓押注。"},
+ "彩票":{yong:"生门为偏财、玄武为暗财机缘、丁奇为灵感机缘、日干为购彩之人；兼看休门主小额娱乐、马星主意外之动。",
+  fa:"生门气象佳、临吉星吉神，主偏财运气不弱；生门空亡主财象落空。玄武临吉宫主暗财有缘，临凶宫防破财。日干与生门相生主小有进益，相克主投入多、回报少。宫数门数可作数字象意参考，但只是象意，不是号码。",
+  ying:"偏财应期短，多应在生门宫当令之日时，过期不候，不宜追号守候。",
+  note:"彩票中奖概率极低，只宜小额娱乐、量力而行；断语不能提高中奖率，切勿沉迷。"},
+ "开业":{yong:"开门为开张门面、生门为财源客流、六合为合作客源、值符为招牌靠山、日干为经营者；兼看景门宣传声名、死门旧址沉滞。",
+  fa:"开门、生门旺相临吉星吉神，主开业顺遂、客流财源俱佳；开门空亡，主开业时机未到或门面虚设。六合临吉门合作客源和合，临惊门防开业口舌纠纷。值符临开门得贵人招牌助力。景门临吉宫宣传得力、声名远播，临死门宣传沉滞。",
+  ying:"开业吉日宜选开门、生门当令、空亡填实之日，可用「奇门选择」查找；开业后首月看生门宫得月令生扶与否。",
+  note:"开业先看开门与生门两宫，再看经营者日干宫；证照文书看丁奇，务必齐全再开张。"}
+};
+function categoryLines(ctx,cat,displayName){
+  var plate=ctx.plate,p=ctx.p,lines=[];
+  function L(t,c){lines.push({t:t,c:c||""})}
+  var dayStem=STEMS[p.dayStem];
+  var dayPal=palaceOfTianGan(plate,dayStem==="甲"?plate.yi:dayStem);
+  function describe(label,c,extra){
+    if(!c||c.num===5){if(c){L("【"+label+"】","ahead");L("用神入中五宫，事在暗处、居中牵动全局，宜静观待变。"+(extra||""))}return}
+    L("【"+label+"】","ahead");
+    L(cellSummary(c)+"。"+(extra||""));
+    lines=lines.concat(palaceDetailLines(ctx,c,false).slice(1));
+    if(dayPal&&c.num!==dayPal.num){
+      var r=elemRel(c.elem,dayPal.elem);
+      L("与日干"+dayStem+"所在"+dayPal.name+"宫关系："+
+        (r==="生"?"用神生人，事来就人，较为省力":r==="克"?"用神克人，事多压人，须费周折":
+         r==="被生"?"人生用神，须主动争取、多费心力":r==="被克"?"人克用神，人能制事，主动可成":"比和，人事相得")+"。");
+    }
+  }
+  function conclude(text){L("【结论与建议】","ahead");L(text,"warn")}
+  L((displayName||cat)+"分析","atitle");
+  L(ctx.y+"年"+ctx.m+"月"+ctx.d+"日"+ctx.hh+"时"+("0"+ctx.mm).slice(-2)+"分　"+
+    plate.styleName+"　"+(plate.dun===1?"阳遁":"阴遁")+plate.ju+"局　"+p.year+"年 "+p.month+"月 "+p.day+"日 "+p.hour+"时","asub");
+  var guide=CAT_GUIDE[cat];
+  if(guide){
+    L("【用神取法】","ahead");L(guide.yong);
+    L("【断法要点】","ahead");L(guide.fa);
+    L("【结合当前盘面】","ahead");
+  }
+  if(cat==="求财"){
+    var sheng=palaceOfDoor(plate,"生门"),wu=palaceOfTianGan(plate,"戊"),kai=palaceOfDoor(plate,"开门");
+    describe("生门 · 财源",sheng,"生门为求财第一用神，临吉星吉神则财路顺畅，落宫方位即求财方向。");
+    describe("天盘戊 · 资本",wu,"戊为资本钱财，落宫得生扶则本金稳固，逢空亡入墓则防资金被套。");
+    describe("开门 · 事业财路",kai,"开门主事业与正财，与生门相生则事业带财。");
+    conclude(sheng.isKong?"生门逢空亡，财象落空，近期求财宜守不宜投，防借贷纠纷与资金被套，待填实之期再动。":
+      cellScore(plate,sheng)>=1?"生门气象不弱，求财可为，宜向"+sheng.dir+"用力，顺势而行、见好就收；资本宫"+
+        (wu.isKong?"逢空，投入宜分批、留足余地。":"稳固，可适度加大投入。"):
+      "财宫气象偏弱，求财宜守不宜攻，先稳住现金流，防破耗与借贷纠纷，不宜大额投入。");
+  }else if(cat==="婚姻"){
+    var yi2=palaceOfTianGan(plate,"乙"),geng=palaceOfTianGan(plate,"庚"),he=palaceOfGod(plate,"六合");
+    describe("乙奇 · 女方",yi2,"乙为女方用神，落宫门星神可看女方状态与心意。");
+    describe("庚金 · 男方",geng,"庚为男方用神，落宫强弱可看男方气势与担当。");
+    describe("六合 · 媒人婚姻",he,"六合为婚姻媒妁之神，临吉门则婚事易成，临凶门则多波折。");
+    var r=elemRel(yi2.elem,geng.elem);
+    conclude(yi2.num===geng.num?"乙庚同宫，男女相合，婚事可成，宜顺水推舟、早定名分。":
+      (r==="生"||r==="被生")?"乙庚相生，男女有情、易于和合，六合临"+he.name+"宫，宜借媒人长辈之力推进婚事。":
+      "乙庚相克，男女多争执，须防口舌与第三者，婚事宜缓议，先化解矛盾再谈婚嫁。");
+  }else if(cat==="疾病"){
+    var rui=palaceOfStar(plate,"天芮"),si=palaceOfDoor(plate,"死门"),xin=palaceOfStar(plate,"天心");
+    describe("天芮 · 病星",rui,"天芮为疾病用神，落宫五行可参病位：金主肺与呼吸，木主肝胆筋骨，水主肾与泌尿，火主心与血液，土主脾胃。");
+    describe("死门 · 病势",si,"死门主病势沉重，临凶神则须防加重，临吉星则有转机。");
+    describe("天心 · 医药",xin,"天心为医药之星，落宫方位可参求医方向，临吉门则遇良医。");
+    conclude((cellScore(plate,rui)<=-2?"天芮气象偏凶，病势不轻，须及时就医、不可拖延，":
+      cellScore(plate,rui)>=1?"天芮得生扶、临吉门，病势可控，调养得当可渐愈，":
+      "病势平平，宜早治早调，防拖成慢性，")+
+      "求医可向天心所在"+xin.dir+"方位参考。奇门断病仅作传统文化参考，身体不适请以医生诊断为准。");
+  }else if(cat==="工作"){
+    var kai2=palaceOfDoor(plate,"开门"),fu=plate.palaces[plate.fuPalace],shi=plate.palaces[plate.shiPalace];
+    describe("开门 · 事业",kai2,"开门为工作事业用神，临值符贵人则得上层提携，落宫方位利求职面试。");
+    describe("值符 · 领导靠山",fu,"值符主领导与靠山，落宫气象可看上层态度。");
+    describe("值使 · 执行推进",shi,"值使主事情推进的执行力，临吉门则推进顺畅。");
+    conclude(kai2.isKong?"开门逢空亡，工作之事一时难定，宜先稳住现状、积累资历，待填实之期再图变动。":
+      cellScore(plate,kai2)>=1?"开门气象尚可，工作求职可为，宜向"+kai2.dir+"主动争取、见贵人，面试谈判宜光明正大。":
+      "开门气象偏弱，工作之事多阻，宜低调守成、防口舌是非，不宜贸然跳槽。");
+  }else if(cat==="考试"){
+    var fu2=palaceOfStar(plate,"天辅"),jing=palaceOfDoor(plate,"景门"),ding=palaceOfTianGan(plate,"丁");
+    describe("天辅 · 文星",fu2,"天辅为考试文书用神，临吉门则文思顺畅、得师长提携。");
+    describe("景门 · 考场试卷",jing,"景门主考场与试卷，临吉星则发挥稳定。");
+    describe("丁奇 · 文书",ding,"丁奇主文书证件，逢空亡入墓须防证件文书出差错。");
+    conclude(fu2.isKong||ding.isKong?"文星或文书逢空亡，须防发挥失常与证件差错，宜提前准备、反复检查，考前稳住心态。":
+      cellScore(plate,fu2)>=1?"天辅、景门、丁奇气象不弱，考试发挥顺遂，宜自信作答、先易后难，有望取得好成绩。":
+      "文星气象平平，考试须防粗心与发挥失常，宜提前复习、查漏补缺，临场稳扎稳打。");
+  }else if(cat==="诉讼"){
+    var jing2=palaceOfDoor(plate,"惊门"),geng2=palaceOfTianGan(plate,"庚"),kai3=palaceOfDoor(plate,"开门");
+    describe("惊门 · 官司口舌",jing2,"惊门为诉讼口舌用神，落宫气象可看官司走势。");
+    describe("庚金 · 对方阻隔",geng2,"庚为对方与阻隔之神，落宫强弱可参对方气势。");
+    describe("开门 · 官府法官",kai3,"开门主官府与法官，临值符则得官方助力。");
+    conclude(cellScore(plate,jing2)>=1&&cellScore(plate,geng2)<2?
+      "日干宫得生扶、惊门气象不弱，诉讼占先，宜据理力争、证据齐全，主动推进。":
+      "庚金气势不弱或刑格临宫，诉讼不利，宜和解退让、防刑伤破财，不要意气用事。");
+  }else if(cat==="天气"){
+    var zhu=palaceOfStar(plate,"天柱"),kan=plate.palaces[1],peng=palaceOfStar(plate,"天蓬");
+    describe("天柱 · 雨师",zhu,"天柱为雨师，临水宫水门则主雨，临火宫则主晴热。");
+    describe("坎宫 · 水",kan,"坎宫为水之本宫，临休门天蓬则水气旺盛、雨象明显。");
+    describe("天蓬 · 水星",peng,"天蓬为水星，落宫得水气相助则主雨。");
+    var rainy=(zhu.elem==="水"||DOOR_ELEM[zhu.door]==="水")||kan.door==="休门"||peng.num===1;
+    conclude(rainy?"雨师得水气相助，近日有雨象，出行宜带雨具，农事宜防渍涝。":
+      "水气不显，近日以晴或多云为主，雨象不强，出行可放心安排。");
+  }else if(cat==="出行"){
+    var xiu2=palaceOfDoor(plate,"休门"),sheng2=palaceOfDoor(plate,"生门"),
+        maP=plate.palaces[plate.maPalace],si2=palaceOfDoor(plate,"死门"),
+        jing3=palaceOfDoor(plate,"惊门");
+    describe("休门 · 出行平安",xiu2,"休门为出行第一用神，落宫方位为宜往方向，临吉星吉神途中平安顺遂。");
+    describe("生门 · 途中进益",sheng2,"生门主途中进益与生路，与休门同参，可定出行方位的取舍。");
+    describe("马星 · 动象",maP,"马星"+plate.ma+"临"+maP.name+"宫，主变动出行，临吉门吉星行动迅速，临空亡行程易变。");
+    conclude("宜往方向：休门在"+xiu2.dir+"、生门在"+sheng2.dir+"，"+
+      (cellScore(plate,xiu2)>=cellScore(plate,sheng2)?
+        "休门气象较佳，此行宜出"+xiu2.dir+"，途中平安、办事顺遂。":
+        "生门气象较佳，此行宜出"+sheng2.dir+"，途中多有进益。")+
+      "忌往死门"+si2.dir+"、惊门"+jing3.dir+"方向，防道路波折与口舌惊扰。"+
+      (maP.isKong?"马星逢空亡，行程易有变动，出发前再确认车次航班。":
+       "马星得力，行动宜速，趁吉门当令之时出发。"));
+  }else if(cat==="行人"){
+    var hourStem2=STEMS[p.hourStem];
+    var renP=palaceOfTianGan(plate,hourStem2==="甲"?plate.yi:hourStem2);
+    var jing4=palaceOfDoor(plate,"景门"),maP2=plate.palaces[plate.maPalace];
+    describe("时干 · 行人",renP,"时干"+hourStem2+"为行人用神，落宫门星神可看行人在外状态：临吉门吉星平安顺遂，临凶门凶神多有波折。");
+    describe("景门 · 消息",jing4,"景门为消息用神，临吉星则音信将至，逢空亡入墓则消息迟滞。");
+    describe("马星 · 归象",maP2,"马星"+plate.ma+"临"+maP2.name+"宫，为归象：与时干宫同宫或相生主速归，空亡主迟归。");
+    var renRel=renP&&dayPal?elemRel(renP.elem,dayPal.elem):"比和";
+    conclude(renP.isKong?"时干逢空亡，行人音信一时迟滞、归期未定，待空亡填实冲空之日时方有消息，家中宜耐心等待、多方联系。":
+      (maP2.num===renP.num?"马星与时干同宫，行人已在归途或即将动身，近日可归，":
+       cellScore(plate,renP)>=1?"时干宫气象不弱，行人在外平安，归期不远，":
+       "时干宫气象偏弱，行人在外多有波折，归期恐有延误，")+
+      (renRel==="生"?"行人心系家中，主动联系可得回音。":
+       renRel==="克"?"行人在外有阻，联系时宜多体谅、少催促。":
+       "消息看景门宫当令之时，届时多有音信。"));
+  }else if(cat==="股票"){
+    var sheng3=palaceOfDoor(plate,"生门"),kai4=palaceOfDoor(plate,"开门"),
+        peng2=palaceOfStar(plate,"天蓬"),wu2=palaceOfTianGan(plate,"戊");
+    describe("生门 · 财气盈亏",sheng3,"生门为股票财气用神，旺相临吉星主财气顺，空亡入墓主行情落空、资金被套。");
+    describe("开门 · 市场大势",kai4,"开门主市场大势与政策面，临惊门主恐慌情绪，临景门主消息面活跃。");
+    describe("天蓬 · 资金流动",peng2,"天蓬为资金流动之星，临吉宫资金进出顺畅，临玄武防暗箱与假消息。");
+    conclude((sheng3.isKong?"生门逢空亡，财气落空，行情一时难有起色，宜观望守仓，不宜追高加仓。":
+      cellScore(plate,sheng3)>=1?"生门财气不弱、开门大势"+(cellScore(plate,kai4)>=1?"配合":"平平")+
+        "，短线可为，宜顺势而行、见好就收；本金戊落"+wu2.name+"宫，"+
+        (wu2.isKong?"逢空亡，仓位宜轻、留足余地。":"本金尚稳，可按计划操作。"):
+      "生门财气偏弱，行情多阻，宜减仓防守、防深套，不要逆势加仓摊平。")+
+      "奇门看股票只作象意参考，不是投资建议，操作请以自身判断与风险承受为准。");
+  }else if(cat==="彩票"){
+    var sheng4=palaceOfDoor(plate,"生门"),xuan2=palaceOfGod(plate,"玄武"),
+        ding2=palaceOfTianGan(plate,"丁");
+    describe("生门 · 偏财",sheng4,"生门为偏财用神，气象佳临吉星主偏财运气不弱，空亡主财象落空。");
+    describe("玄武 · 暗财机缘",xuan2,"玄武主暗财与机缘，临吉宫主暗财有缘，临凶宫防破财沉迷。");
+    describe("丁奇 · 灵感机缘",ding2,"丁奇主灵感与机缘，临吉宫偶有灵光，逢空亡入墓则机缘未到。");
+    conclude((sheng4.isKong?"生门逢空亡，偏财落空，今日购彩多半无功，小额娱乐即可，不要追号。":
+      cellScore(plate,sheng4)>=1?"生门偏财气象不弱，可小额娱乐试试手气；数字象意可参生门宫数"+sheng4.num+
+        "、玄武宫数"+(xuan2?xuan2.num:"中")+"，只是象意参考，不是号码预测。":
+      "生门偏财气象偏弱，今日不宜投入，守住钱包就是赚。")+
+      "彩票中奖概率极低，只宜小额娱乐、量力而行，切勿沉迷。");
+  }else if(cat==="开业"){
+    var kai5=palaceOfDoor(plate,"开门"),sheng5=palaceOfDoor(plate,"生门"),
+        he2=palaceOfGod(plate,"六合"),fuP=plate.palaces[plate.fuPalace];
+    describe("开门 · 开张门面",kai5,"开门为开业第一用神，旺相临吉星主开张顺遂、门面兴旺，空亡主时机未到。");
+    describe("生门 · 财源客流",sheng5,"生门主财源与客流，临吉星吉神客流财源俱佳，落宫方位利招财布局。");
+    describe("六合 · 合作客源",he2,"六合主合作与客源和合，临吉门开业得人捧场，临惊门防口舌纠纷。");
+    conclude(kai5.isKong?"开门逢空亡，开业时机未到或门面一时难兴，宜缓开张、先备齐证照与货源，待空亡填实之日再择吉开业。":
+      cellScore(plate,kai5)>=1&&cellScore(plate,sheng5)>=0?
+        "开门、生门气象不弱，开业可为：门面朝向与招财布局可参开门"+kai5.dir+"、生门"+sheng5.dir+
+        "方位，值符在"+fuP.dir+"，开业当日宜向此方迎贵人。择日可用「奇门选择」查找开门生门当令之时。":
+        "开门或生门气象偏弱，开业宜缓，先稳住资金与客源，防开业即遇口舌破耗，待吉门当令再开张。");
+  }
+  if(guide){
+    L("【应期参考】","ahead");L(guide.ying);
+    L("【注意事项】","ahead");L(guide.note);
+  }
+  lines=lines.concat(signatureLines());
+  return lines;
+}
+</script>
+<script>
+"use strict";
+/* ================= 界面 ================= */
+var $=function(id){return document.getElementById(id)};
+
+/* 全国省/地级市经纬度（坐标为市区约值）；区县名单见 DISTRICTS */
+var PLACES=[
+["北京市","北京市116.40,39.90"],["天津市","天津市117.20,39.13"],
+["上海市","上海市121.47,31.23"],["重庆市","重庆市106.55,29.56"],
+["河北省","石家庄市114.51,38.04;唐山市118.18,39.63;秦皇岛市119.60,39.94;邯郸市114.54,36.61;邢台市114.50,37.07;保定市115.46,38.87;张家口市114.89,40.82;承德市117.96,40.95;沧州市116.84,38.31;廊坊市116.68,39.54;衡水市118.67,37.74"],
+["山西省","太原市112.55,37.87;大同市113.30,40.08;阳泉市113.58,37.86;长治市113.12,36.20;晋城市112.85,35.49;朔州市112.43,39.33;晋中市112.74,37.69;运城市111.01,35.03;忻州市112.73,38.42;临汾市111.52,36.09;吕梁市111.14,37.52"],
+["内蒙古自治区","呼和浩特市111.75,40.84;包头市109.84,40.66;乌海市106.79,39.66;赤峰市118.89,42.26;通辽市122.24,43.65;鄂尔多斯市109.78,39.61;呼伦贝尔市119.77,49.21;巴彦淖尔市107.39,40.76;乌兰察布市113.13,41.00;兴安盟122.07,46.08;锡林郭勒盟116.09,43.94;阿拉善盟105.71,38.85"],
+["辽宁省","沈阳市123.43,41.81;大连市121.61,38.91;鞍山市122.99,41.11;抚顺市123.96,41.88;本溪市123.77,41.29;丹东市124.35,40.13;锦州市121.13,41.10;营口市122.24,40.67;阜新市121.67,42.02;辽阳市123.24,41.27;盘锦市122.07,41.12;铁岭市123.73,42.22;朝阳市120.45,41.57;葫芦岛市120.84,40.71"],
+["吉林省","长春市125.32,43.89;吉林市126.55,43.84;四平市124.35,43.17;辽源市125.14,42.89;通化市125.94,41.73;白山市126.42,41.94;松原市124.83,45.14;白城市122.84,45.62;延边朝鲜族自治州129.51,42.89"],
+["黑龙江省","哈尔滨市126.53,45.80;齐齐哈尔市123.92,47.35;鸡西市130.97,45.30;鹤岗市130.28,47.35;双鸭山市131.16,46.65;大庆市125.10,46.59;伊春市128.84,47.73;佳木斯市130.32,46.80;七台河市131.00,45.77;牡丹江市129.63,44.55;黑河市127.53,50.25;绥化市126.97,46.65;大兴安岭地区124.71,52.34"],
+["江苏省","南京市118.80,32.06;无锡市120.30,31.57;徐州市117.28,34.20;常州市119.97,31.78;苏州市120.58,31.30;南通市120.86,31.98;连云港市119.22,34.60;淮安市119.02,33.61;盐城市120.16,33.35;扬州市119.41,32.39;镇江市119.43,32.20;泰州市119.93,32.46;宿迁市118.28,33.96"],
+["浙江省","杭州市120.21,30.25;宁波市121.55,29.87;温州市120.70,27.99;嘉兴市120.76,30.75;湖州市120.09,30.89;绍兴市120.58,30.03;金华市119.65,29.08;衢州市118.86,28.97;舟山市122.21,29.99;台州市121.42,28.66;丽水市119.92,28.47"],
+["安徽省","合肥市117.28,31.86;芜湖市118.43,31.35;蚌埠市117.36,32.92;淮南市117.02,32.63;马鞍山市118.51,31.67;淮北市116.80,33.96;铜陵市117.81,30.95;安庆市117.06,30.53;黄山市118.34,29.71;滁州市118.32,32.30;阜阳市115.81,32.89;宿州市116.96,33.65;六安市116.52,31.73;亳州市115.78,33.84;池州市117.49,30.66;宣城市118.76,30.94"],
+["福建省","福州市119.30,26.08;厦门市118.09,24.48;莆田市119.01,25.43;三明市117.64,26.26;泉州市118.68,24.87;漳州市117.65,24.51;南平市118.18,26.64;龙岩市117.02,25.08;宁德市119.55,26.67"],
+["江西省","南昌市115.86,28.68;景德镇市117.18,29.27;萍乡市113.85,27.62;九江市116.00,29.71;新余市114.92,27.82;鹰潭市117.07,28.26;赣州市114.93,25.83;吉安市114.99,27.11;宜春市114.42,27.80;抚州市116.36,27.95;上饶市117.94,28.45"],
+["山东省","济南市117.12,36.65;青岛市120.38,36.07;淄博市118.05,36.81;枣庄市117.32,34.81;东营市118.67,37.43;烟台市121.45,37.46;潍坊市119.16,36.71;济宁市116.59,35.41;泰安市117.09,36.20;威海市122.12,37.51;日照市119.53,35.42;临沂市118.36,35.10;德州市116.31,37.45;聊城市115.99,36.46;滨州市117.97,37.38;菏泽市115.48,35.23"],
+["河南省","郑州市113.62,34.75;开封市114.31,34.80;洛阳市112.45,34.62;平顶山市113.19,33.77;安阳市114.39,36.10;鹤壁市114.30,35.75;新乡市113.93,35.30;焦作市113.24,35.22;濮阳市115.03,35.76;许昌市113.85,34.04;漯河市114.02,33.58;三门峡市111.20,34.77;南阳市112.53,32.99;商丘市115.66,34.41;信阳市114.09,32.15;周口市114.70,33.63;驻马店市114.02,32.98;济源市112.60,35.07"],
+["湖北省","武汉市114.30,30.59;黄石市115.04,30.20;十堰市110.80,32.63;宜昌市111.29,30.69;襄阳市112.12,32.01;鄂州市114.88,30.39;荆门市112.20,31.04;孝感市113.92,30.92;荆州市112.24,30.33;黄冈市114.87,30.45;咸宁市114.32,29.84;随州市113.38,31.69;恩施土家族苗族自治州109.49,30.27;仙桃市113.45,30.36;潜江市112.90,30.42;天门市113.17,30.65;神农架林区110.68,31.74"],
+["湖南省","长沙市112.94,28.23;株洲市113.13,27.83;湘潭市112.94,27.83;衡阳市112.57,26.90;邵阳市111.47,27.24;岳阳市113.13,29.37;常德市111.70,29.03;张家界市110.48,29.32;益阳市113.36,28.55;郴州市113.02,25.77;永州市111.61,26.42;怀化市110.00,27.57;娄底市112.00,27.70;湘西土家族苗族自治州109.74,28.31"],
+["广东省","广州市113.26,23.13;韶关市113.60,24.81;深圳市114.06,22.55;珠海市113.58,22.27;汕头市116.68,23.35;佛山市113.12,23.02;江门市113.08,22.58;湛江市110.36,21.27;茂名市110.93,21.66;肇庆市112.47,23.05;惠州市114.42,23.11;梅州市116.12,24.29;汕尾市115.38,22.79;河源市114.70,23.74;阳江市111.98,21.86;清远市113.06,23.68;东莞市113.75,23.02;中山市113.39,22.52;潮州市116.62,23.66;揭阳市116.37,23.55;云浮市112.04,22.92"],
+["广西壮族自治区","南宁市108.37,22.82;柳州市109.43,24.33;桂林市110.29,25.27;梧州市111.28,23.48;北海市109.12,21.48;防城港市108.35,21.61;钦州市108.65,21.98;贵港市109.60,23.11;玉林市110.18,22.65;百色市106.62,23.90;贺州市111.57,24.40;河池市108.06,24.69;来宾市109.22,23.73;崇左市107.36,22.40"],
+["海南省","海口市110.20,20.04;三亚市109.51,18.25;三沙市112.33,16.83;儋州市109.58,19.52;五指山市109.52,18.78;琼海市110.47,19.25;文昌市110.75,19.54;万宁市110.39,18.80;东方市108.65,19.10;定安县110.32,19.68;屯昌县110.10,19.36;澄迈县110.01,19.74;临高县109.69,19.91;白沙黎族自治县109.45,19.22;昌江黎族自治县109.05,19.26;乐东黎族自治县109.18,18.75;陵水黎族自治县110.04,18.51;保亭黎族苗族自治县109.70,18.64;琼中黎族苗族自治县109.83,19.03"],
+["四川省","成都市104.07,30.67;自贡市104.78,29.34;攀枝花市101.72,26.58;泸州市105.44,28.87;德阳市104.40,31.13;绵阳市104.68,31.47;广元市105.84,32.44;遂宁市105.59,30.53;内江市105.06,29.58;乐山市103.77,29.55;南充市106.11,30.84;眉山市103.85,30.08;宜宾市104.64,28.75;广安市106.63,30.46;达州市107.47,31.21;雅安市103.01,29.98;巴中市106.75,31.87;资阳市104.63,30.12;阿坝藏族羌族自治州102.22,31.90;甘孜藏族自治州101.96,30.05;凉山彝族自治州102.26,27.88"],
+["贵州省","贵阳市106.63,26.65;六盘水市104.83,26.59;遵义市106.93,27.73;安顺市105.95,26.25;毕节市105.29,27.30;铜仁市109.19,27.72;黔西南布依族苗族自治州104.90,25.09;黔东南苗族侗族自治州107.98,26.58;黔南布依族苗族自治州107.52,26.26"],
+["云南省","昆明市102.71,25.04;曲靖市103.80,25.49;玉溪市102.55,24.35;保山市99.16,25.11;昭通市103.72,27.34;丽江市100.23,26.88;普洱市100.97,22.78;临沧市100.09,23.88;楚雄彝族自治州101.55,25.04;红河哈尼族彝族自治州103.37,23.36;文山壮族苗族自治州104.22,23.37;西双版纳傣族自治州100.80,22.01;大理白族自治州100.27,25.61;德宏傣族景颇族自治州98.58,24.43;怒江傈僳族自治州98.85,25.85;迪庆藏族自治州99.71,27.83"],
+["西藏自治区","拉萨市91.10,29.65;日喀则市88.88,29.27;昌都市97.17,31.14;林芝市94.36,29.65;山南市91.77,29.24;那曲市92.05,31.48;阿里地区80.10,32.50"],
+["陕西省","西安市108.94,34.34;铜川市108.95,34.91;宝鸡市107.24,34.36;咸阳市108.71,34.33;渭南市109.51,34.50;延安市109.49,36.59;汉中市107.02,33.07;榆林市109.73,38.29;安康市109.03,32.68;商洛市109.94,33.87"],
+["甘肃省","兰州市103.83,36.06;嘉峪关市98.29,39.77;金昌市102.19,38.52;白银市104.14,36.55;天水市105.72,34.58;武威市102.63,37.93;张掖市100.45,38.93;平凉市107.67,35.54;酒泉市98.49,39.73;庆阳市107.64,35.71;定西市104.63,35.58;陇南市104.92,33.40;临夏回族自治州103.21,35.60;甘南藏族自治州102.91,34.98"],
+["青海省","西宁市101.78,36.62;海东市102.10,36.50;海北藏族自治州100.90,36.96;黄南藏族自治州102.02,35.52;海南藏族自治州100.62,36.28;果洛藏族自治州100.24,34.47;玉树藏族自治州97.01,33.00;海西蒙古族藏族自治州97.37,37.38"],
+["宁夏回族自治区","银川市106.23,38.49;石嘴山市106.38,39.01;吴忠市106.20,37.99;固原市106.24,36.02;中卫市105.19,37.51"],
+["新疆维吾尔自治区","乌鲁木齐市87.62,43.83;克拉玛依市84.87,45.58;吐鲁番市89.19,42.95;哈密市93.51,42.82;昌吉回族自治州87.30,44.01;博尔塔拉蒙古自治州82.07,44.91;巴音郭楞蒙古自治州86.57,41.76;阿克苏地区80.26,41.17;克孜勒苏柯尔克孜自治州76.17,39.71;喀什地区75.99,39.47;和田地区79.92,37.11;伊犁哈萨克自治州81.32,43.98;塔城地区82.98,46.75;阿勒泰地区88.14,47.85;石河子市86.04,44.31;阿拉尔市81.28,40.54;图木舒克市79.07,39.87;五家渠市87.54,44.17;北屯市87.82,47.35;铁门关市86.16,41.83;双河市82.35,44.84;可克达拉市80.77,43.92;昆玉市79.29,37.21;胡杨河市84.91,44.70;新星市93.78,42.47;白杨市82.85,46.70"],
+["台湾省","台北市121.56,25.03;新北市121.47,25.01;桃园市121.30,24.99;台中市120.68,24.14;台南市120.21,22.99;高雄市120.31,22.62;基隆市121.74,25.13;新竹市120.97,24.80;嘉义市120.45,23.48"],
+["香港特别行政区","香港114.17,22.32"],["澳门特别行政区","澳门113.54,22.20"]];
+/* 全国区/县/县级市名单（省→地级市→区县，、分隔） */
+var DISTRICTS={"北京市":{"北京市":"东城区、西城区、朝阳区、丰台区、石景山区、海淀区、门头沟区、房山区、通州区、顺义区、昌平区、大兴区、怀柔区、平谷区、密云区、延庆区"},"天津市":{"天津市":"和平区、河东区、河西区、南开区、河北区、红桥区、东丽区、西青区、津南区、北辰区、武清区、宝坻区、滨海新区、宁河区、静海区、蓟州区"},"河北省":{"石家庄市":"长安区、桥西区、新华区、井陉矿区、裕华区、藁城区、鹿泉区、栾城区、井陉县、正定县、行唐县、灵寿县、高邑县、深泽县、赞皇县、无极县、平山县、元氏县、赵县、石家庄高新技术产业开发区、石家庄循环化工园区、辛集市、晋州市、新乐市","唐山市":"路南区、路北区、古冶区、开平区、丰南区、丰润区、曹妃甸区、滦南县、乐亭县、迁西县、玉田县、河北唐山芦台经济开发区、唐山市汉沽管理区、唐山高新技术产业开发区、河北唐山海港经济开发区、遵化市、迁安市、滦州市","秦皇岛市":"海港区、山海关区、北戴河区、抚宁区、青龙满族自治县、昌黎县、卢龙县、秦皇岛市经济技术开发区、北戴河新区","邯郸市":"邯山区、丛台区、复兴区、峰峰矿区、肥乡区、永年区、临漳县、成安县、大名县、涉县、磁县、邱县、鸡泽县、广平县、馆陶县、魏县、曲周县、邯郸经济技术开发区、邯郸冀南新区、武安市","邢台市":"襄都区、信都区、任泽区、南和区、临城县、内丘县、柏乡县、隆尧县、宁晋县、巨鹿县、新河县、广宗县、平乡县、威县、清河县、临西县、河北邢台经济开发区、南宫市、沙河市","保定市":"竞秀区、莲池区、满城区、清苑区、徐水区、涞水县、阜平县、定兴县、唐县、高阳县、容城县、涞源县、望都县、安新县、易县、曲阳县、蠡县、顺平县、博野县、雄县、保定高新技术产业开发区、保定白沟新城、涿州市、定州市、安国市、高碑店市","张家口市":"桥东区、桥西区、宣化区、下花园区、万全区、崇礼区、张北县、康保县、沽源县、尚义县、蔚县、阳原县、怀安县、怀来县、涿鹿县、赤城县、张家口经济开发区、张家口市察北管理区、张家口市塞北管理区","承德市":"双桥区、双滦区、鹰手营子矿区、承德县、兴隆县、滦平县、隆化县、丰宁满族自治县、宽城满族自治县、围场满族蒙古族自治县、承德高新技术产业开发区、平泉市","沧州市":"新华区、运河区、沧县、青县、东光县、海兴县、盐山县、肃宁县、南皮县、吴桥县、献县、孟村回族自治县、河北沧州经济开发区、沧州高新技术产业开发区、沧州渤海新区、泊头市、任丘市、黄骅市、河间市","廊坊市":"安次区、广阳区、固安县、永清县、香河县、大城县、文安县、大厂回族自治县、廊坊经济技术开发区、霸州市、三河市","衡水市":"桃城区、冀州区、枣强县、武邑县、武强县、饶阳县、安平县、故城县、景县、阜城县、河北衡水高新技术产业开发区、衡水滨湖新区、深州市"},"山西省":{"太原市":"小店区、迎泽区、杏花岭区、尖草坪区、万柏林区、晋源区、清徐县、阳曲县、娄烦县、山西转型综合改革示范区、古交市","大同市":"新荣区、平城区、云冈区、云州区、阳高县、天镇县、广灵县、灵丘县、浑源县、左云县、山西大同经济开发区","阳泉市":"城区、矿区、郊区、平定县、盂县","长治市":"潞州区、上党区、屯留区、潞城区、襄垣县、平顺县、黎城县、壶关县、长子县、武乡县、沁县、沁源县","晋城市":"城区、沁水县、阳城县、陵川县、泽州县、高平市","朔州市":"朔城区、平鲁区、山阴县、应县、右玉县、山西朔州经济开发区、怀仁市","晋中市":"榆次区、太谷区、榆社县、左权县、和顺县、昔阳县、寿阳县、祁县、平遥县、灵石县、介休市","运城市":"盐湖区、临猗县、万荣县、闻喜县、稷山县、新绛县、绛县、垣曲县、夏县、平陆县、芮城县、永济市、河津市","忻州市":"忻府区、定襄县、五台县、代县、繁峙县、宁武县、静乐县、神池县、五寨县、岢岚县、河曲县、保德县、偏关县、五台山风景名胜区、原平市","临汾市":"尧都区、曲沃县、翼城县、襄汾县、洪洞县、古县、安泽县、浮山县、吉县、乡宁县、大宁县、隰县、永和县、蒲县、汾西县、侯马市、霍州市","吕梁市":"离石区、文水县、交城县、兴县、临县、柳林县、石楼县、岚县、方山县、中阳县、交口县、孝义市、汾阳市"},"内蒙古自治区":{"呼和浩特市":"新城区、回民区、玉泉区、赛罕区、土默特左旗、托克托县、和林格尔县、清水河县、武川县、呼和浩特经济技术开发区","包头市":"东河区、昆都仑区、青山区、石拐区、白云鄂博矿区、九原区、土默特右旗、固阳县、达尔罕茂明安联合旗、包头稀土高新技术产业开发区","乌海市":"海勃湾区、海南区、乌达区","赤峰市":"红山区、元宝山区、松山区、阿鲁科尔沁旗、巴林左旗、巴林右旗、林西县、克什克腾旗、翁牛特旗、喀喇沁旗、宁城县、敖汉旗","通辽市":"科尔沁区、科尔沁左翼中旗、科尔沁左翼后旗、开鲁县、库伦旗、奈曼旗、扎鲁特旗、通辽经济技术开发区、霍林郭勒市","鄂尔多斯市":"东胜区、康巴什区、达拉特旗、准格尔旗、鄂托克前旗、鄂托克旗、杭锦旗、乌审旗、伊金霍洛旗","呼伦贝尔市":"海拉尔区、扎赉诺尔区、阿荣旗、莫力达瓦达斡尔族自治旗、鄂伦春自治旗、鄂温克族自治旗、陈巴尔虎旗、新巴尔虎左旗、新巴尔虎右旗、满洲里市、牙克石市、扎兰屯市、额尔古纳市、根河市","巴彦淖尔市":"临河区、五原县、磴口县、乌拉特前旗、乌拉特中旗、乌拉特后旗、杭锦后旗","乌兰察布市":"集宁区、卓资县、化德县、商都县、兴和县、凉城县、察哈尔右翼前旗、察哈尔右翼中旗、察哈尔右翼后旗、四子王旗、丰镇市","兴安盟":"乌兰浩特市、阿尔山市、科尔沁右翼前旗、科尔沁右翼中旗、扎赉特旗、突泉县","锡林郭勒盟":"二连浩特市、锡林浩特市、阿巴嘎旗、苏尼特左旗、苏尼特右旗、东乌珠穆沁旗、西乌珠穆沁旗、太仆寺旗、镶黄旗、正镶白旗、正蓝旗、多伦县、乌拉盖管理区管委会","阿拉善盟":"阿拉善左旗、阿拉善右旗、额济纳旗、内蒙古阿拉善高新技术产业开发区"},"辽宁省":{"沈阳市":"和平区、沈河区、大东区、皇姑区、铁西区、苏家屯区、浑南区、沈北新区、于洪区、辽中区、康平县、法库县、新民市","大连市":"中山区、西岗区、沙河口区、甘井子区、旅顺口区、金州区、普兰店区、长海县、瓦房店市、庄河市","鞍山市":"铁东区、铁西区、立山区、千山区、台安县、岫岩满族自治县、海城市","抚顺市":"新抚区、东洲区、望花区、顺城区、抚顺县、新宾满族自治县、清原满族自治县","本溪市":"平山区、溪湖区、明山区、南芬区、本溪满族自治县、桓仁满族自治县","丹东市":"元宝区、振兴区、振安区、宽甸满族自治县、东港市、凤城市","锦州市":"古塔区、凌河区、太和区、黑山县、义县、凌海市、北镇市","营口市":"站前区、西市区、鲅鱼圈区、老边区、盖州市、大石桥市","阜新市":"海州区、新邱区、太平区、清河门区、细河区、阜新蒙古族自治县、彰武县","辽阳市":"白塔区、文圣区、宏伟区、弓长岭区、太子河区、辽阳县、灯塔市","盘锦市":"双台子区、兴隆台区、大洼区、盘山县","铁岭市":"银州区、清河区、铁岭县、西丰县、昌图县、调兵山市、开原市","朝阳市":"双塔区、龙城区、朝阳县、建平县、喀喇沁左翼蒙古族自治县、北票市、凌源市","葫芦岛市":"连山区、龙港区、南票区、绥中县、建昌县、兴城市"},"吉林省":{"长春市":"南关区、宽城区、朝阳区、二道区、绿园区、双阳区、九台区、农安县、长春经济技术开发区、长春净月高新技术产业开发区、长春高新技术产业开发区、长春汽车经济技术开发区、榆树市、德惠市、公主岭市","吉林市":"昌邑区、龙潭区、船营区、丰满区、永吉县、吉林经济开发区、吉林高新技术产业开发区、吉林中国新加坡食品区、蛟河市、桦甸市、舒兰市、磐石市","四平市":"铁西区、铁东区、梨树县、伊通满族自治县、双辽市","辽源市":"龙山区、西安区、东丰县、东辽县","通化市":"东昌区、二道江区、通化县、辉南县、柳河县、梅河口市、集安市","白山市":"浑江区、江源区、抚松县、靖宇县、长白朝鲜族自治县、临江市","松原市":"宁江区、前郭尔罗斯蒙古族自治县、长岭县、乾安县、吉林松原经济开发区、扶余市","白城市":"洮北区、镇赉县、通榆县、吉林白城经济开发区、洮南市、大安市","延边朝鲜族自治州":"延吉市、图们市、敦化市、珲春市、龙井市、和龙市、汪清县、安图县"},"黑龙江省":{"哈尔滨市":"道里区、南岗区、道外区、平房区、松北区、香坊区、呼兰区、阿城区、双城区、依兰县、方正县、宾县、巴彦县、木兰县、通河县、延寿县、尚志市、五常市","齐齐哈尔市":"龙沙区、建华区、铁锋区、昂昂溪区、富拉尔基区、碾子山区、梅里斯达斡尔族区、龙江县、依安县、泰来县、甘南县、富裕县、克山县、克东县、拜泉县、讷河市","鸡西市":"鸡冠区、恒山区、滴道区、梨树区、城子河区、麻山区、鸡东县、虎林市、密山市","鹤岗市":"向阳区、工农区、南山区、兴安区、东山区、兴山区、萝北县、绥滨县","双鸭山市":"尖山区、岭东区、四方台区、宝山区、集贤县、友谊县、宝清县、饶河县","大庆市":"萨尔图区、龙凤区、让胡路区、红岗区、大同区、肇州县、肇源县、林甸县、杜尔伯特蒙古族自治县、大庆高新技术产业开发区","伊春市":"伊美区、乌翠区、友好区、嘉荫县、汤旺县、丰林县、大箐山县、南岔县、金林区、铁力市","佳木斯市":"向阳区、前进区、东风区、郊区、桦南县、桦川县、汤原县、同江市、富锦市、抚远市","七台河市":"新兴区、桃山区、茄子河区、勃利县","牡丹江市":"东安区、阳明区、爱民区、西安区、林口县、绥芬河市、海林市、宁安市、穆棱市、东宁市","黑河市":"爱辉区、逊克县、孙吴县、北安市、五大连池市、嫩江市","绥化市":"北林区、望奎县、兰西县、青冈县、庆安县、明水县、绥棱县、安达市、肇东市、海伦市","大兴安岭地区":"漠河市、呼玛县、塔河县、加格达奇区、松岭区、新林区、呼中区"},"上海市":{"上海市":"黄浦区、徐汇区、长宁区、静安区、普陀区、虹口区、杨浦区、闵行区、宝山区、嘉定区、浦东新区、金山区、松江区、青浦区、奉贤区、崇明区"},"江苏省":{"南京市":"玄武区、秦淮区、建邺区、鼓楼区、浦口区、栖霞区、雨花台区、江宁区、六合区、溧水区、高淳区","无锡市":"锡山区、惠山区、滨湖区、梁溪区、新吴区、江阴市、宜兴市","徐州市":"鼓楼区、云龙区、贾汪区、泉山区、铜山区、丰县、沛县、睢宁县、徐州经济技术开发区、新沂市、邳州市","常州市":"天宁区、钟楼区、新北区、武进区、金坛区、溧阳市","苏州市":"虎丘区、吴中区、相城区、姑苏区、吴江区、苏州工业园区、常熟市、张家港市、昆山市、太仓市","南通市":"通州区、崇川区、海门区、如东县、南通经济技术开发区、启东市、如皋市、海安市","连云港市":"连云区、海州区、赣榆区、东海县、灌云县、灌南县、连云港经济技术开发区","淮安市":"淮安区、淮阴区、清江浦区、洪泽区、涟水县、盱眙县、金湖县、淮安经济技术开发区","盐城市":"亭湖区、盐都区、大丰区、响水县、滨海县、阜宁县、射阳县、建湖县、盐城经济技术开发区、东台市","扬州市":"广陵区、邗江区、江都区、宝应县、扬州经济技术开发区、仪征市、高邮市","镇江市":"京口区、润州区、丹徒区、镇江新区、丹阳市、扬中市、句容市","泰州市":"海陵区、高港区、姜堰区、兴化市、靖江市、泰兴市","宿迁市":"宿城区、宿豫区、沭阳县、泗阳县、泗洪县、宿迁经济技术开发区"},"浙江省":{"杭州市":"上城区、拱墅区、西湖区、滨江区、萧山区、余杭区、富阳区、临安区、临平区、钱塘区、桐庐县、淳安县、建德市","宁波市":"海曙区、江北区、北仑区、镇海区、鄞州区、奉化区、象山县、宁海县、余姚市、慈溪市","温州市":"鹿城区、龙湾区、瓯海区、洞头区、永嘉县、平阳县、苍南县、文成县、泰顺县、瑞安市、乐清市、龙港市","嘉兴市":"南湖区、秀洲区、嘉善县、海盐县、海宁市、平湖市、桐乡市","湖州市":"吴兴区、南浔区、德清县、长兴县、安吉县","绍兴市":"越城区、柯桥区、上虞区、新昌县、诸暨市、嵊州市","金华市":"婺城区、金东区、武义县、浦江县、磐安县、兰溪市、义乌市、东阳市、永康市","衢州市":"柯城区、衢江区、常山县、开化县、龙游县、江山市","舟山市":"定海区、普陀区、岱山县、嵊泗县","台州市":"椒江区、黄岩区、路桥区、三门县、天台县、仙居县、温岭市、临海市、玉环市","丽水市":"莲都区、青田县、缙云县、遂昌县、松阳县、云和县、庆元县、景宁畲族自治县、龙泉市"},"安徽省":{"合肥市":"瑶海区、庐阳区、蜀山区、包河区、长丰县、肥东县、肥西县、庐江县、合肥高新技术产业开发区、合肥经济技术开发区、合肥新站高新技术产业开发区、巢湖市","芜湖市":"镜湖区、鸠江区、弋江区、湾沚区、繁昌区、南陵县、芜湖经济技术开发区、安徽芜湖三山经济开发区、无为市","蚌埠市":"龙子湖区、蚌山区、禹会区、淮上区、怀远县、五河县、固镇县、蚌埠市高新技术开发区、蚌埠市经济开发区","淮南市":"大通区、田家庵区、谢家集区、八公山区、潘集区、凤台县、寿县","马鞍山市":"花山区、雨山区、博望区、当涂县、含山县、和县","淮北市":"杜集区、相山区、烈山区、濉溪县","铜陵市":"铜官区、义安区、郊区、枞阳县","安庆市":"迎江区、大观区、宜秀区、怀宁县、太湖县、宿松县、望江县、岳西县、安徽安庆经济开发区、桐城市、潜山市","黄山市":"屯溪区、黄山区、徽州区、歙县、休宁县、黟县、祁门县","滁州市":"琅琊区、南谯区、来安县、全椒县、定远县、凤阳县、中新苏滁高新技术产业开发区、滁州经济技术开发区、天长市、明光市","阜阳市":"颍州区、颍东区、颍泉区、临泉县、太和县、阜南县、颍上县、阜阳合肥现代产业园区、阜阳经济技术开发区、界首市","宿州市":"埇桥区、砀山县、萧县、灵璧县、泗县、宿州马鞍山现代产业园区、宿州经济技术开发区","六安市":"金安区、裕安区、叶集区、霍邱县、舒城县、金寨县、霍山县","亳州市":"谯城区、涡阳县、蒙城县、利辛县","池州市":"贵池区、东至县、石台县、青阳县","宣城市":"宣州区、郎溪县、泾县、绩溪县、旌德县、宣城市经济开发区、宁国市、广德市"},"福建省":{"福州市":"鼓楼区、台江区、仓山区、马尾区、晋安区、长乐区、闽侯县、连江县、罗源县、闽清县、永泰县、平潭县、福清市","厦门市":"思明区、海沧区、湖里区、集美区、同安区、翔安区","莆田市":"城厢区、涵江区、荔城区、秀屿区、仙游县","三明市":"三元区、沙县区、明溪县、清流县、宁化县、大田县、尤溪县、将乐县、泰宁县、建宁县、永安市","泉州市":"鲤城区、丰泽区、洛江区、泉港区、惠安县、安溪县、永春县、德化县、金门县、石狮市、晋江市、南安市","漳州市":"芗城区、龙文区、龙海区、长泰区、云霄县、漳浦县、诏安县、东山县、南靖县、平和县、华安县","南平市":"延平区、建阳区、顺昌县、浦城县、光泽县、松溪县、政和县、邵武市、武夷山市、建瓯市","龙岩市":"新罗区、永定区、长汀县、上杭县、武平县、连城县、漳平市","宁德市":"蕉城区、霞浦县、古田县、屏南县、寿宁县、周宁县、柘荣县、福安市、福鼎市"},"江西省":{"南昌市":"东湖区、西湖区、青云谱区、青山湖区、新建区、红谷滩区、南昌县、安义县、进贤县","景德镇市":"昌江区、珠山区、浮梁县、乐平市","萍乡市":"安源区、湘东区、莲花县、上栗县、芦溪县","九江市":"濂溪区、浔阳区、柴桑区、武宁县、修水县、永修县、德安县、都昌县、湖口县、彭泽县、瑞昌市、共青城市、庐山市","新余市":"渝水区、分宜县","鹰潭市":"月湖区、余江区、贵溪市","赣州市":"章贡区、南康区、赣县区、信丰县、大余县、上犹县、崇义县、安远县、定南县、全南县、宁都县、于都县、兴国县、会昌县、寻乌县、石城县、瑞金市、龙南市","吉安市":"吉州区、青原区、吉安县、吉水县、峡江县、新干县、永丰县、泰和县、遂川县、万安县、安福县、永新县、井冈山市","宜春市":"袁州区、奉新县、万载县、上高县、宜丰县、靖安县、铜鼓县、丰城市、樟树市、高安市","抚州市":"临川区、东乡区、南城县、黎川县、南丰县、崇仁县、乐安县、宜黄县、金溪县、资溪县、广昌县","上饶市":"信州区、广丰区、广信区、玉山县、铅山县、横峰县、弋阳县、余干县、鄱阳县、万年县、婺源县、德兴市"},"山东省":{"济南市":"历下区、市中区、槐荫区、天桥区、历城区、长清区、章丘区、济阳区、莱芜区、钢城区、平阴县、商河县、济南高新技术产业开发区","青岛市":"市南区、市北区、黄岛区、崂山区、李沧区、城阳区、即墨区、胶州市、平度市、莱西市","淄博市":"淄川区、张店区、博山区、临淄区、周村区、桓台县、高青县、沂源县","枣庄市":"市中区、薛城区、峄城区、台儿庄区、山亭区、滕州市","东营市":"东营区、河口区、垦利区、利津县、广饶县、东营经济技术开发区、东营港经济开发区","烟台市":"芝罘区、福山区、牟平区、莱山区、蓬莱区、烟台高新技术产业开发区、烟台经济技术开发区、龙口市、莱阳市、莱州市、招远市、栖霞市、海阳市","潍坊市":"潍城区、寒亭区、坊子区、奎文区、临朐县、昌乐县、潍坊滨海经济技术开发区、青州市、诸城市、寿光市、安丘市、高密市、昌邑市","济宁市":"任城区、兖州区、微山县、鱼台县、金乡县、嘉祥县、汶上县、泗水县、梁山县、济宁高新技术产业开发区、曲阜市、邹城市","泰安市":"泰山区、岱岳区、宁阳县、东平县、新泰市、肥城市","威海市":"环翠区、文登区、威海火炬高技术产业开发区、威海经济技术开发区、威海临港经济技术开发区、荣成市、乳山市","日照市":"东港区、岚山区、五莲县、莒县、日照经济技术开发区","临沂市":"兰山区、罗庄区、河东区、沂南县、郯城县、沂水县、兰陵县、费县、平邑县、莒南县、蒙阴县、临沭县、临沂高新技术产业开发区","德州市":"德城区、陵城区、宁津县、庆云县、临邑县、齐河县、平原县、夏津县、武城县、德州天衢新区、乐陵市、禹城市","聊城市":"东昌府区、茌平区、阳谷县、莘县、东阿县、冠县、高唐县、临清市","滨州市":"滨城区、沾化区、惠民县、阳信县、无棣县、博兴县、邹平市","菏泽市":"牡丹区、定陶区、曹县、单县、成武县、巨野县、郓城县、鄄城县、东明县、菏泽经济技术开发区、菏泽高新技术开发区"},"河南省":{"郑州市":"中原区、二七区、管城回族区、金水区、上街区、惠济区、中牟县、郑州经济技术开发区、郑州高新技术产业开发区、郑州航空港经济综合实验区、巩义市、荥阳市、新密市、新郑市、登封市","开封市":"龙亭区、顺河回族区、鼓楼区、禹王台区、祥符区、杞县、通许县、尉氏县、兰考县","洛阳市":"老城区、西工区、瀍河回族区、涧西区、偃师区、孟津区、洛龙区、新安县、栾川县、嵩县、汝阳县、宜阳县、洛宁县、伊川县、洛阳高新技术产业开发区","平顶山市":"新华区、卫东区、石龙区、湛河区、宝丰县、叶县、鲁山县、郏县、平顶山高新技术产业开发区、平顶山市城乡一体化示范区、舞钢市、汝州市","安阳市":"文峰区、北关区、殷都区、龙安区、安阳县、汤阴县、滑县、内黄县、安阳高新技术产业开发区、林州市","鹤壁市":"鹤山区、山城区、淇滨区、浚县、淇县、鹤壁经济技术开发区","新乡市":"红旗区、卫滨区、凤泉区、牧野区、新乡县、获嘉县、原阳县、延津县、封丘县、新乡高新技术产业开发区、新乡经济技术开发区、新乡市平原城乡一体化示范区、卫辉市、辉县市、长垣市","焦作市":"解放区、中站区、马村区、山阳区、修武县、博爱县、武陟县、温县、焦作城乡一体化示范区、沁阳市、孟州市","濮阳市":"华龙区、清丰县、南乐县、范县、台前县、濮阳县、河南濮阳工业园区、濮阳经济技术开发区","许昌市":"魏都区、建安区、鄢陵县、襄城县、许昌经济技术开发区、禹州市、长葛市","漯河市":"源汇区、郾城区、召陵区、舞阳县、临颍县、漯河经济技术开发区","三门峡市":"湖滨区、陕州区、渑池县、卢氏县、河南三门峡经济开发区、义马市、灵宝市","南阳市":"宛城区、卧龙区、南召县、方城县、西峡县、镇平县、内乡县、淅川县、社旗县、唐河县、新野县、桐柏县、南阳高新技术产业开发区、南阳市城乡一体化示范区、邓州市","商丘市":"梁园区、睢阳区、民权县、睢县、宁陵县、柘城县、虞城县、夏邑县、豫东综合物流产业聚集区、河南商丘经济开发区、永城市","信阳市":"浉河区、平桥区、罗山县、光山县、新县、商城县、固始县、潢川县、淮滨县、息县、信阳高新技术产业开发区","周口市":"川汇区、淮阳区、扶沟县、西华县、商水县、沈丘县、郸城县、太康县、鹿邑县、周口临港开发区、项城市","驻马店市":"驿城区、西平县、上蔡县、平舆县、正阳县、确山县、泌阳县、汝南县、遂平县、新蔡县、河南驻马店经济开发区"},"湖北省":{"武汉市":"江岸区、江汉区、硚口区、汉阳区、武昌区、青山区、洪山区、东西湖区、汉南区、蔡甸区、江夏区、黄陂区、新洲区","黄石市":"黄石港区、西塞山区、下陆区、铁山区、阳新县、大冶市","十堰市":"茅箭区、张湾区、郧阳区、郧西县、竹山县、竹溪县、房县、丹江口市","宜昌市":"西陵区、伍家岗区、点军区、猇亭区、夷陵区、远安县、兴山县、秭归县、长阳土家族自治县、五峰土家族自治县、宜都市、当阳市、枝江市","襄阳市":"襄城区、樊城区、襄州区、南漳县、谷城县、保康县、老河口市、枣阳市、宜城市","鄂州市":"梁子湖区、华容区、鄂城区","荆门市":"东宝区、掇刀区、沙洋县、钟祥市、京山市","孝感市":"孝南区、孝昌县、大悟县、云梦县、应城市、安陆市、汉川市","荆州市":"沙市区、荆州区、公安县、江陵县、荆州经济技术开发区、石首市、洪湖市、松滋市、监利市","黄冈市":"黄州区、团风县、红安县、罗田县、英山县、浠水县、蕲春县、黄梅县、龙感湖管理区、麻城市、武穴市","咸宁市":"咸安区、嘉鱼县、通城县、崇阳县、通山县、赤壁市","随州市":"曾都区、随县、广水市","恩施土家族苗族自治州":"恩施市、利川市、建始县、巴东县、宣恩县、咸丰县、来凤县、鹤峰县"},"湖南省":{"长沙市":"芙蓉区、天心区、岳麓区、开福区、雨花区、望城区、长沙县、浏阳市、宁乡市","株洲市":"荷塘区、芦淞区、石峰区、天元区、渌口区、攸县、茶陵县、炎陵县、醴陵市","湘潭市":"雨湖区、岳塘区、湘潭县、湖南湘潭高新技术产业园区、湘潭昭山示范区、湘潭九华示范区、湘乡市、韶山市","衡阳市":"珠晖区、雁峰区、石鼓区、蒸湘区、南岳区、衡阳县、衡南县、衡山县、衡东县、祁东县、湖南衡阳松木经济开发区、湖南衡阳高新技术产业园区、耒阳市、常宁市","邵阳市":"双清区、大祥区、北塔区、新邵县、邵阳县、隆回县、洞口县、绥宁县、新宁县、城步苗族自治县、武冈市、邵东市","岳阳市":"岳阳楼区、云溪区、君山区、岳阳县、华容县、湘阴县、平江县、岳阳市屈原管理区、汨罗市、临湘市","常德市":"武陵区、鼎城区、安乡县、汉寿县、澧县、临澧县、桃源县、石门县、常德市西洞庭管理区、津市市","张家界市":"永定区、武陵源区、慈利县、桑植县","益阳市":"资阳区、赫山区、南县、桃江县、安化县、益阳市大通湖管理区、湖南益阳高新技术产业园区、沅江市","郴州市":"北湖区、苏仙区、桂阳县、宜章县、永兴县、嘉禾县、临武县、汝城县、桂东县、安仁县、资兴市","永州市":"零陵区、冷水滩区、东安县、双牌县、道县、江永县、宁远县、蓝山县、新田县、江华瑶族自治县、永州经济技术开发区、永州市回龙圩管理区、祁阳市","怀化市":"鹤城区、中方县、沅陵县、辰溪县、溆浦县、会同县、麻阳苗族自治县、新晃侗族自治县、芷江侗族自治县、靖州苗族侗族自治县、通道侗族自治县、怀化市洪江管理区、洪江市","娄底市":"娄星区、双峰县、新化县、冷水江市、涟源市","湘西土家族苗族自治州":"吉首市、泸溪县、凤凰县、花垣县、保靖县、古丈县、永顺县、龙山县"},"广东省":{"广州市":"荔湾区、越秀区、海珠区、天河区、白云区、黄埔区、番禺区、花都区、南沙区、从化区、增城区","韶关市":"武江区、浈江区、曲江区、始兴县、仁化县、翁源县、乳源瑶族自治县、新丰县、乐昌市、南雄市","深圳市":"罗湖区、福田区、南山区、宝安区、龙岗区、盐田区、龙华区、坪山区、光明区","珠海市":"香洲区、斗门区、金湾区","汕头市":"龙湖区、金平区、濠江区、潮阳区、潮南区、澄海区、南澳县","佛山市":"禅城区、南海区、顺德区、三水区、高明区","江门市":"蓬江区、江海区、新会区、台山市、开平市、鹤山市、恩平市","湛江市":"赤坎区、霞山区、坡头区、麻章区、遂溪县、徐闻县、廉江市、雷州市、吴川市","茂名市":"茂南区、电白区、高州市、化州市、信宜市","肇庆市":"端州区、鼎湖区、高要区、广宁县、怀集县、封开县、德庆县、四会市","惠州市":"惠城区、惠阳区、博罗县、惠东县、龙门县","梅州市":"梅江区、梅县区、大埔县、丰顺县、五华县、平远县、蕉岭县、兴宁市","汕尾市":"城区、海丰县、陆河县、陆丰市","河源市":"源城区、紫金县、龙川县、连平县、和平县、东源县","阳江市":"江城区、阳东区、阳西县、阳春市","清远市":"清城区、清新区、佛冈县、阳山县、连山壮族瑶族自治县、连南瑶族自治县、英德市、连州市","潮州市":"湘桥区、潮安区、饶平县","揭阳市":"榕城区、揭东区、揭西县、惠来县、普宁市","云浮市":"云城区、云安区、新兴县、郁南县、罗定市"},"广西壮族自治区":{"南宁市":"兴宁区、青秀区、江南区、西乡塘区、良庆区、邕宁区、武鸣区、隆安县、马山县、上林县、宾阳县、横州市","柳州市":"城中区、鱼峰区、柳南区、柳北区、柳江区、柳城县、鹿寨县、融安县、融水苗族自治县、三江侗族自治县","桂林市":"秀峰区、叠彩区、象山区、七星区、雁山区、临桂区、阳朔县、灵川县、全州县、兴安县、永福县、灌阳县、龙胜各族自治县、资源县、平乐县、恭城瑶族自治县、荔浦市","梧州市":"万秀区、长洲区、龙圩区、苍梧县、藤县、蒙山县、岑溪市","北海市":"海城区、银海区、铁山港区、合浦县","防城港市":"港口区、防城区、上思县、东兴市","钦州市":"钦南区、钦北区、灵山县、浦北县","贵港市":"港北区、港南区、覃塘区、平南县、桂平市","玉林市":"玉州区、福绵区、容县、陆川县、博白县、兴业县、北流市","百色市":"右江区、田阳区、田东县、德保县、那坡县、凌云县、乐业县、田林县、西林县、隆林各族自治县、靖西市、平果市","贺州市":"八步区、平桂区、昭平县、钟山县、富川瑶族自治县","河池市":"金城江区、宜州区、南丹县、天峨县、凤山县、东兰县、罗城仫佬族自治县、环江毛南族自治县、巴马瑶族自治县、都安瑶族自治县、大化瑶族自治县","来宾市":"兴宾区、忻城县、象州县、武宣县、金秀瑶族自治县、合山市","崇左市":"江州区、扶绥县、宁明县、龙州县、大新县、天等县、凭祥市"},"海南省":{"海口市":"秀英区、龙华区、琼山区、美兰区","三亚市":"海棠区、吉阳区、天涯区、崖州区","三沙市":"西沙群岛、南沙群岛、中沙群岛的岛礁及其海域"},"重庆市":{"重庆市":"万州区、涪陵区、渝中区、大渡口区、江北区、沙坪坝区、九龙坡区、南岸区、北碚区、綦江区、大足区、渝北区、巴南区、黔江区、长寿区、江津区、合川区、永川区、南川区、璧山区、铜梁区、潼南区、荣昌区、开州区、梁平区、武隆区、城口县、丰都县、垫江县、忠县、云阳县、奉节县、巫山县、巫溪县、石柱土家族自治县、秀山土家族苗族自治县、酉阳土家族苗族自治县、彭水苗族土家族自治县"},"四川省":{"成都市":"锦江区、青羊区、金牛区、武侯区、成华区、龙泉驿区、青白江区、新都区、温江区、双流区、郫都区、新津区、金堂县、大邑县、蒲江县、都江堰市、彭州市、邛崃市、崇州市、简阳市","自贡市":"自流井区、贡井区、大安区、沿滩区、荣县、富顺县","攀枝花市":"东区、西区、仁和区、米易县、盐边县","泸州市":"江阳区、纳溪区、龙马潭区、泸县、合江县、叙永县、古蔺县","德阳市":"旌阳区、罗江区、中江县、广汉市、什邡市、绵竹市","绵阳市":"涪城区、游仙区、安州区、三台县、盐亭县、梓潼县、北川羌族自治县、平武县、江油市","广元市":"利州区、昭化区、朝天区、旺苍县、青川县、剑阁县、苍溪县","遂宁市":"船山区、安居区、蓬溪县、大英县、射洪市","内江市":"市中区、东兴区、威远县、资中县、隆昌市","乐山市":"市中区、沙湾区、五通桥区、金口河区、犍为县、井研县、夹江县、沐川县、峨边彝族自治县、马边彝族自治县、峨眉山市","南充市":"顺庆区、高坪区、嘉陵区、南部县、营山县、蓬安县、仪陇县、西充县、阆中市","眉山市":"东坡区、彭山区、仁寿县、洪雅县、丹棱县、青神县","宜宾市":"翠屏区、南溪区、叙州区、江安县、长宁县、高县、珙县、筠连县、兴文县、屏山县","广安市":"广安区、前锋区、岳池县、武胜县、邻水县、华蓥市","达州市":"通川区、达川区、宣汉县、开江县、大竹县、渠县、万源市","雅安市":"雨城区、名山区、荥经县、汉源县、石棉县、天全县、芦山县、宝兴县","巴中市":"巴州区、恩阳区、通江县、南江县、平昌县","资阳市":"雁江区、安岳县、乐至县","阿坝藏族羌族自治州":"马尔康市、汶川县、理县、茂县、松潘县、九寨沟县、金川县、小金县、黑水县、壤塘县、阿坝县、若尔盖县、红原县","甘孜藏族自治州":"康定市、泸定县、丹巴县、九龙县、雅江县、道孚县、炉霍县、甘孜县、新龙县、德格县、白玉县、石渠县、色达县、理塘县、巴塘县、乡城县、稻城县、得荣县","凉山彝族自治州":"西昌市、会理市、木里藏族自治县、盐源县、德昌县、会东县、宁南县、普格县、布拖县、金阳县、昭觉县、喜德县、冕宁县、越西县、甘洛县、美姑县、雷波县"},"贵州省":{"贵阳市":"南明区、云岩区、花溪区、乌当区、白云区、观山湖区、开阳县、息烽县、修文县、清镇市","六盘水市":"钟山区、六枝特区、水城区、盘州市","遵义市":"红花岗区、汇川区、播州区、桐梓县、绥阳县、正安县、道真仡佬族苗族自治县、务川仡佬族苗族自治县、凤冈县、湄潭县、余庆县、习水县、赤水市、仁怀市","安顺市":"西秀区、平坝区、普定县、镇宁布依族苗族自治县、关岭布依族苗族自治县、紫云苗族布依族自治县","毕节市":"七星关区、大方县、金沙县、织金县、纳雍县、威宁彝族回族苗族自治县、赫章县、黔西市","铜仁市":"碧江区、万山区、江口县、玉屏侗族自治县、石阡县、思南县、印江土家族苗族自治县、德江县、沿河土家族自治县、松桃苗族自治县","黔西南布依族苗族自治州":"兴义市、兴仁市、普安县、晴隆县、贞丰县、望谟县、册亨县、安龙县","黔东南苗族侗族自治州":"凯里市、黄平县、施秉县、三穗县、镇远县、岑巩县、天柱县、锦屏县、剑河县、台江县、黎平县、榕江县、从江县、雷山县、麻江县、丹寨县","黔南布依族苗族自治州":"都匀市、福泉市、荔波县、贵定县、瓮安县、独山县、平塘县、罗甸县、长顺县、龙里县、惠水县、三都水族自治县"},"云南省":{"昆明市":"五华区、盘龙区、官渡区、西山区、东川区、呈贡区、晋宁区、富民县、宜良县、石林彝族自治县、嵩明县、禄劝彝族苗族自治县、寻甸回族彝族自治县、安宁市","曲靖市":"麒麟区、沾益区、马龙区、陆良县、师宗县、罗平县、富源县、会泽县、宣威市","玉溪市":"红塔区、江川区、通海县、华宁县、易门县、峨山彝族自治县、新平彝族傣族自治县、元江哈尼族彝族傣族自治县、澄江市","保山市":"隆阳区、施甸县、龙陵县、昌宁县、腾冲市","昭通市":"昭阳区、鲁甸县、巧家县、盐津县、大关县、永善县、绥江县、镇雄县、彝良县、威信县、水富市","丽江市":"古城区、玉龙纳西族自治县、永胜县、华坪县、宁蒗彝族自治县","普洱市":"思茅区、宁洱哈尼族彝族自治县、墨江哈尼族自治县、景东彝族自治县、景谷傣族彝族自治县、镇沅彝族哈尼族拉祜族自治县、江城哈尼族彝族自治县、孟连傣族拉祜族佤族自治县、澜沧拉祜族自治县、西盟佤族自治县","临沧市":"临翔区、凤庆县、云县、永德县、镇康县、双江拉祜族佤族布朗族傣族自治县、耿马傣族佤族自治县、沧源佤族自治县","楚雄彝族自治州":"楚雄市、禄丰市、双柏县、牟定县、南华县、姚安县、大姚县、永仁县、元谋县、武定县","红河哈尼族彝族自治州":"个旧市、开远市、蒙自市、弥勒市、屏边苗族自治县、建水县、石屏县、泸西县、元阳县、红河县、金平苗族瑶族傣族自治县、绿春县、河口瑶族自治县","文山壮族苗族自治州":"文山市、砚山县、西畴县、麻栗坡县、马关县、丘北县、广南县、富宁县","西双版纳傣族自治州":"景洪市、勐海县、勐腊县","大理白族自治州":"大理市、漾濞彝族自治县、祥云县、宾川县、弥渡县、南涧彝族自治县、巍山彝族回族自治县、永平县、云龙县、洱源县、剑川县、鹤庆县","德宏傣族景颇族自治州":"瑞丽市、芒市、梁河县、盈江县、陇川县","怒江傈僳族自治州":"泸水市、福贡县、贡山独龙族怒族自治县、兰坪白族普米族自治县","迪庆藏族自治州":"香格里拉市、德钦县、维西傈僳族自治县"},"西藏自治区":{"拉萨市":"城关区、堆龙德庆区、达孜区、林周县、当雄县、尼木县、曲水县、墨竹工卡县、格尔木藏青工业园区、拉萨经济技术开发区、西藏文化旅游创意园区、达孜工业园区","日喀则市":"桑珠孜区、南木林县、江孜县、定日县、萨迦县、拉孜县、昂仁县、谢通门县、白朗县、仁布县、康马县、定结县、仲巴县、亚东县、吉隆县、聂拉木县、萨嘎县、岗巴县","昌都市":"卡若区、江达县、贡觉县、类乌齐县、丁青县、察雅县、八宿县、左贡县、芒康县、洛隆县、边坝县","林芝市":"巴宜区、工布江达县、墨脱县、波密县、察隅县、朗县、米林市","山南市":"乃东区、扎囊县、贡嘎县、桑日县、琼结县、曲松县、措美县、洛扎县、加查县、隆子县、浪卡子县、错那市","那曲市":"色尼区、嘉黎县、比如县、聂荣县、安多县、申扎县、索县、班戈县、巴青县、尼玛县、双湖县","阿里地区":"普兰县、札达县、噶尔县、日土县、革吉县、改则县、措勤县"},"陕西省":{"西安市":"新城区、碑林区、莲湖区、灞桥区、未央区、雁塔区、阎良区、临潼区、长安区、高陵区、鄠邑区、蓝田县、周至县","铜川市":"王益区、印台区、耀州区、宜君县","宝鸡市":"渭滨区、金台区、陈仓区、凤翔区、岐山县、扶风县、眉县、陇县、千阳县、麟游县、凤县、太白县","咸阳市":"秦都区、杨陵区、渭城区、三原县、泾阳县、乾县、礼泉县、永寿县、长武县、旬邑县、淳化县、武功县、兴平市、彬州市","渭南市":"临渭区、华州区、潼关县、大荔县、合阳县、澄城县、蒲城县、白水县、富平县、韩城市、华阴市","延安市":"宝塔区、安塞区、延长县、延川县、志丹县、吴起县、甘泉县、富县、洛川县、宜川县、黄龙县、黄陵县、子长市","汉中市":"汉台区、南郑区、城固县、洋县、西乡县、勉县、宁强县、略阳县、镇巴县、留坝县、佛坪县","榆林市":"榆阳区、横山区、府谷县、靖边县、定边县、绥德县、米脂县、佳县、吴堡县、清涧县、子洲县、神木市","安康市":"汉滨区、汉阴县、石泉县、宁陕县、紫阳县、岚皋县、平利县、镇坪县、白河县、旬阳市","商洛市":"商州区、洛南县、丹凤县、商南县、山阳县、镇安县、柞水县"},"甘肃省":{"兰州市":"城关区、七里河区、西固区、安宁区、红古区、永登县、皋兰县、榆中县、兰州新区","金昌市":"金川区、永昌县","白银市":"白银区、平川区、靖远县、会宁县、景泰县","天水市":"秦州区、麦积区、清水县、秦安县、甘谷县、武山县、张家川回族自治县","武威市":"凉州区、民勤县、古浪县、天祝藏族自治县","张掖市":"甘州区、肃南裕固族自治县、民乐县、临泽县、高台县、山丹县","平凉市":"崆峒区、泾川县、灵台县、崇信县、庄浪县、静宁县、华亭市","酒泉市":"肃州区、金塔县、瓜州县、肃北蒙古族自治县、阿克塞哈萨克族自治县、玉门市、敦煌市","庆阳市":"西峰区、庆城县、环县、华池县、合水县、正宁县、宁县、镇原县","定西市":"安定区、通渭县、陇西县、渭源县、临洮县、漳县、岷县","陇南市":"武都区、成县、文县、宕昌县、康县、西和县、礼县、徽县、两当县","临夏回族自治州":"临夏市、临夏县、康乐县、永靖县、广河县、和政县、东乡族自治县、积石山保安族东乡族撒拉族自治县","甘南藏族自治州":"合作市、临潭县、卓尼县、舟曲县、迭部县、玛曲县、碌曲县、夏河县"},"青海省":{"西宁市":"城东区、城中区、城西区、城北区、湟中区、大通回族土族自治县、湟源县","海东市":"乐都区、平安区、民和回族土族自治县、互助土族自治县、化隆回族自治县、循化撒拉族自治县","海北藏族自治州":"门源回族自治县、祁连县、海晏县、刚察县","黄南藏族自治州":"同仁市、尖扎县、泽库县、河南蒙古族自治县","海南藏族自治州":"共和县、同德县、贵德县、兴海县、贵南县","果洛藏族自治州":"玛沁县、班玛县、甘德县、达日县、久治县、玛多县","玉树藏族自治州":"玉树市、杂多县、称多县、治多县、囊谦县、曲麻莱县","海西蒙古族藏族自治州":"格尔木市、德令哈市、茫崖市、乌兰县、都兰县、天峻县、大柴旦行政委员会"},"宁夏回族自治区":{"银川市":"兴庆区、西夏区、金凤区、永宁县、贺兰县、灵武市","石嘴山市":"大武口区、惠农区、平罗县","吴忠市":"利通区、红寺堡区、盐池县、同心县、青铜峡市","固原市":"原州区、西吉县、隆德县、泾源县、彭阳县","中卫市":"沙坡头区、中宁县、海原县"},"新疆维吾尔自治区":{"乌鲁木齐市":"天山区、沙依巴克区、新市区、水磨沟区、头屯河区、达坂城区、米东区、乌鲁木齐县","克拉玛依市":"独山子区、克拉玛依区、白碱滩区、乌尔禾区","吐鲁番市":"高昌区、鄯善县、托克逊县","哈密市":"伊州区、巴里坤哈萨克自治县、伊吾县","昌吉回族自治州":"昌吉市、阜康市、呼图壁县、玛纳斯县、奇台县、吉木萨尔县、木垒哈萨克自治县","博尔塔拉蒙古自治州":"博乐市、阿拉山口市、精河县、温泉县","巴音郭楞蒙古自治州":"库尔勒市、轮台县、尉犁县、若羌县、且末县、焉耆回族自治县、和静县、和硕县、博湖县","阿克苏地区":"阿克苏市、库车市、温宿县、沙雅县、新和县、拜城县、乌什县、阿瓦提县、柯坪县","克孜勒苏柯尔克孜自治州":"阿图什市、阿克陶县、阿合奇县、乌恰县","喀什地区":"喀什市、疏附县、疏勒县、英吉沙县、泽普县、莎车县、叶城县、麦盖提县、岳普湖县、伽师县、巴楚县、塔什库尔干塔吉克自治县","和田地区":"和田市、和田县、墨玉县、皮山县、洛浦县、策勒县、于田县、民丰县","伊犁哈萨克自治州":"伊宁市、奎屯市、霍尔果斯市、伊宁县、察布查尔锡伯自治县、霍城县、巩留县、新源县、昭苏县、特克斯县、尼勒克县","塔城地区":"塔城市、乌苏市、沙湾市、额敏县、托里县、裕民县、和布克赛尔蒙古自治县","阿勒泰地区":"阿勒泰市、布尔津县、富蕴县、福海县、哈巴河县、青河县、吉木乃县"},"台湾省":{"台北市":"中正区、大同区、中山区、松山区、大安区、万华区、信义区、士林区、北投区、内湖区、南港区、文山区"},"香港特别行政区":{"香港":"中西区、湾仔区、东区、南区、油尖旺区、深水埗区、九龙城区、黄大仙区、观塘区、荃湾区、屯门区、元朗区、北区、大埔区、西贡区、沙田区、葵青区、离岛区"},"澳门特别行政区":{"澳门":"花地玛堂区、圣安多尼堂区、大堂区、望德堂区、风顺堂区、嘉模堂区、圣方济各堂区、路氹城"}};
+/* 部分区县准确坐标（其余区县用所属地级市坐标） */
+var DISTRICT_COORDS={
+"江西省|赣州市|龙南市":[114.79,24.91],"江西省|赣州市|瑞金市":[115.99,25.88],
+"江西省|宜春市|丰城市":[115.78,28.19],"江西省|宜春市|樟树市":[115.55,28.07],
+"江西省|宜春市|高安市":[115.37,28.42],"江西省|景德镇市|乐平市":[117.11,28.96],
+"江西省|九江市|瑞昌市":[115.67,29.67],"江西省|九江市|共青城市":[115.80,29.25],
+"江西省|九江市|庐山市":[116.04,29.44],"江西省|上饶市|德兴市":[117.58,28.95],
+"江西省|吉安市|井冈山市":[114.16,26.58],
+"江苏省|苏州市|昆山市":[120.98,31.39],"浙江省|金华市|义乌市":[120.07,29.31],
+"福建省|泉州市|晋江市":[118.58,24.78],"山东省|潍坊市|寿光市":[118.74,36.86],
+"广东省|佛山市|顺德区":[113.25,22.81],"浙江省|宁波市|慈溪市":[121.27,30.17]};
+function placeCities(prov){
+  for(var i=0;i<PLACES.length;i++)if(PLACES[i][0]===prov)
+    return PLACES[i][1].split(";").map(function(t){
+      var m=t.match(/^(.*?)([\d.]+),([\d.]+)$/);
+      return{name:m[1],lon:+m[2],lat:+m[3]}});
+  return[];
+}
+function fillProvSelect(sel,prov){
+  sel.innerHTML='<option value="">未知地</option>'+PLACES.map(function(p){
+    return '<option value="'+p[0]+'"'+(p[0]===prov?" selected":"")+">"+p[0]+"</option>"}).join("");
+}
+function fillCitySelect(sel,prov,city){
+  var cs=placeCities(prov);
+  sel.innerHTML=cs.length?cs.map(function(c){
+    return '<option value="'+c.name+'"'+(c.name===city?" selected":"")+">"+c.name+"</option>"}).join("")
+    :'<option value="">—</option>';
+  sel.disabled=!cs.length;
+}
+function findCity(prov,city){
+  var cs=placeCities(prov);
+  for(var i=0;i<cs.length;i++)if(cs[i].name===city)return cs[i];
+  return cs[0]||null;
+}
+function placeDistricts(prov,city){
+  var d=DISTRICTS[prov]&&DISTRICTS[prov][city];
+  return d?d.split("、"):[];
+}
+function fillDistSelect(sel,prov,city,dist){
+  var ds=placeDistricts(prov,city);
+  sel.innerHTML=ds.length?ds.map(function(d){
+    return '<option value="'+d+'"'+(d===dist?" selected":"")+">"+d+"</option>"}).join("")
+    :'<option value="">（全市）</option>';
+  sel.disabled=!ds.length;
+  if(ds.length&&ds.indexOf(dist)<0)sel.value=ds[0];
+}
+function placeLabel(prov,city,dist){
+  if(!prov||!city)return"未知地";
+  var parts=[prov];
+  if(city!==prov)parts.push(city);
+  if(dist&&dist!==city)parts.push(dist);
+  return parts.join("-");
+}
+/* 选定省/市/区县后同步经纬度：有区县坐标用区县坐标，否则用市级坐标 */
+function applyPlaceSelection(prov,city,dist){
+  settings.province=prov||"";settings.city=city||"";settings.district=dist||"";
+  var c=findCity(prov,city),dc=DISTRICT_COORDS[prov+"|"+city+"|"+dist];
+  if(dc){settings.lon=dc[0];settings.lat=dc[1];settings.coordLevel="district"}
+  else if(c){settings.lon=c.lon;settings.lat=c.lat;
+    settings.coordLevel=dist?"city":"city"}
+  settings.place=placeLabel(prov,city,dist);
+}
+function defaultSettings(){
+  return{jieqiMonth:true,solarTime:false,lon:114.79,lat:24.91,
+    place:"江西省-赣州市-龙南市",province:"江西省",city:"赣州市",district:"龙南市",
+    coordLevel:"district",
+    showMarks:true,detail:true,lateZi:true,
+    theme:"system",fontSizePx:15,fontFamily:"hei",lineHeight:1.95,fontBold:false,
+    autoSave:false,defaultStyle:"shi",defPlace:null,
+    signatureOn:false,signerName:"",signerPhone:""};
+}
+var settings=defaultSettings();
+var FONT_STACKS={
+  hei:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif',
+  song:'"Songti SC","STSong","SimSun","NSimSun",serif',
+  kai:'"Kaiti SC","STKaiti","KaiTi","楷体",serif',
+  fangsong:'"STFangsong","FangSong","仿宋",serif',
+  mono:'"SF Mono",Consolas,"Courier New",monospace'};
+var FONT_NAMES={hei:"默认黑体",song:"宋体",kai:"楷体",fangsong:"仿宋",mono:"等宽字体"};
+var state={tab:"analysis",ctx:null,records:[],selRecord:-1,selectView:"hint",results:[],mijueCtx:null,customParams:null,booted:false};
+function saveLocal(){
+  try{localStorage.setItem("qimen_records_v2",JSON.stringify(state.records));
+      localStorage.setItem("qimen_settings_v2",JSON.stringify(settings))}catch(e){}
+}
+function loadLocal(){
+  try{
+    var r=localStorage.getItem("qimen_records_v2");
+    if(r){var arr=JSON.parse(r);if(Array.isArray(arr))state.records=arr}
+    var s=localStorage.getItem("qimen_settings_v2");
+    if(s){var o=JSON.parse(s);for(var k in settings)if(k in o)settings[k]=o[k]}
+    if(settings.bigFont&&!(typeof o!=="undefined"&&o&&o.fontSizePx))settings.fontSizePx=17;
+    delete settings.bigFont;
+    if(!settings.province&&settings.place&&settings.place.indexOf("-")>0){
+      var pp=settings.place.split("-");settings.province=pp[0];settings.city=pp[1];
+      if(pp[2])settings.district=pp[2]}
+    migratePlace();
+    if(settings.defPlace&&settings.defPlace.province){
+      var dp=settings.defPlace;
+      settings.province=dp.province;settings.city=dp.city;settings.district=dp.district||"";
+      settings.place=dp.place;settings.lon=dp.lon;settings.lat=dp.lat;
+      settings.coordLevel=dp.coordLevel||"city";
+    }
+  }catch(e){}
+}
+/* 旧版两级地点迁移到三级：如 江西省-龙南市 → 江西省-赣州市-龙南市 */
+function migratePlace(){
+  var prov=settings.province,city=settings.city;
+  if(!prov||!city)return;
+  var cities=placeCities(prov).map(function(c){return c.name});
+  if(cities.indexOf(city)<0){
+    var byCity=DISTRICTS[prov]||{};
+    for(var cn in byCity){
+      if(byCity[cn].split("、").indexOf(city)>=0){
+        settings.district=city;settings.city=cn;city=cn;break;
+      }
+    }
+  }
+  var ds=placeDistricts(prov,settings.city);
+  if(ds.length&&ds.indexOf(settings.district)<0)
+    settings.district=(settings.place&&settings.place.indexOf("龙南")>=0&&ds.indexOf("龙南市")>=0)
+      ?"龙南市":ds[0];
+  if(!ds.length)settings.district="";
+  var keepLon=settings.lon,keepLat=settings.lat;
+  applyPlaceSelection(settings.province,settings.city,settings.district);
+  if(keepLon&&settings.coordLevel!=="district"&&settings.place.indexOf("龙南")>=0){
+    settings.lon=keepLon;settings.lat=keepLat;
+  }
+}
+function resolvedTheme(){
+  if(settings.theme==="dark"||settings.theme==="light")return settings.theme;
+  return (window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+}
+function applyTheme(){
+  var t=resolvedTheme();
+  document.documentElement.dataset.theme=t;
+  var btn=$("btnTheme");
+  if(btn){btn.title=t==="dark"?"切换浅色模式":"切换深色模式";
+    btn.setAttribute("aria-label",btn.title)}
+  if(typeof refreshMenuChecks==="function")refreshMenuChecks();
+}
+function applyFont(){
+  var px=Math.min(24,Math.max(12,+settings.fontSizePx||15));
+  settings.fontSizePx=px;
+  var r=document.documentElement.style;
+  r.setProperty("--analysis-size",px+"px");
+  r.setProperty("--font-scale",String(px/15));
+  r.setProperty("--analysis-font",FONT_STACKS[settings.fontFamily]||FONT_STACKS.hei);
+  r.setProperty("--analysis-lh",String(settings.lineHeight||1.95));
+  r.setProperty("--analysis-weight",settings.fontBold?"700":"400");
+}
+function applySettings(){
+  optLateZi=settings.lateZi;optJieqiMonth=settings.jieqiMonth;
+  $("inPlace").value=settings.place||"未知地";
+  if($("inProv")){fillProvSelect($("inProv"),settings.province||"");
+    fillCitySelect($("inCity"),settings.province||"",settings.city||"");
+    fillDistSelect($("inDist"),settings.province||"",settings.city||"",settings.district||"")}
+  applyTheme();applyFont();
+  $("barHint").textContent=(settings.jieqiMonth?"节气换月":"农历换月")+
+    (settings.solarTime?" · 真太阳时校正（"+settings.place+" "+settings.lon+"°E）":"")+
+    (settings.detail?" · 详细分析":" · 简洁分析");
+}
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.className="toast show";
+  setTimeout(function(){t.className="toast"},2600);
+}
+function fillSelect(sel,from,to,fmt){
+  sel.innerHTML="";
+  for(var i=from;i<=to;i++){var o=document.createElement("option");
+    o.value=i;o.textContent=fmt?fmt(i):i;sel.appendChild(o)}
+}
+function hourFmt(h){return h+"（"+BRANCHES[Math.floor(((h+1)%24)/2)]+"）"}
+function svgIcon(inner){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '+
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+"</svg>";
+}
+var CAT_ICONS={
+  "全盘":svgIcon('<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>'),
+  "求财":svgIcon('<circle cx="12" cy="12" r="8.2"/><rect x="9.4" y="9.4" width="5.2" height="5.2"/>'),
+  "婚姻":svgIcon('<path d="M8.5 18.2c-3-2-5-4.1-5-6.4 0-1.9 1.4-3.3 3.1-3.3.8 0 1.5.4 1.9 1 .4-.6 1.1-1 1.9-1 1.7 0 3.1 1.4 3.1 3.3 0 2.3-2 4.4-5 6.4z"/><path d="M15.8 15.6c-2.6-1.7-4.3-3.5-4.3-5.5 0-1.6 1.2-2.8 2.7-2.8.7 0 1.3.3 1.6.9.3-.6.9-.9 1.6-.9 1.5 0 2.7 1.2 2.7 2.8 0 2-1.7 3.8-4.3 5.5z"/>'),
+  "疾病":svgIcon('<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>'),
+  "工作":svgIcon('<rect x="3" y="8" width="18" height="11.5" rx="2"/><path d="M9 8V6.2A2.2 2.2 0 0 1 11.2 4h1.6A2.2 2.2 0 0 1 15 6.2V8M3 13h18"/>'),
+  "考试":svgIcon('<path d="M12 6.2C10 4.7 7.5 4.2 4 4.2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 6.2v14"/>'),
+  "诉讼":svgIcon('<path d="M12 5v13M8.5 21h7M12 7.5H4.2M12 7.5h7.8"/><circle cx="12" cy="4.6" r="1.1"/><path d="M4.2 7.5L2 12.5h4.4L4.2 7.5zM1.6 12.5a2.9 2.9 0 0 0 5.2 0M19.8 7.5l-2.2 5h4.4l-2.2-5zM17.2 12.5a2.9 2.9 0 0 0 5.2 0"/>'),
+  "天气":svgIcon('<circle cx="17" cy="7" r="3"/><path d="M17 1.8v1.6M21.2 7h-1.6M20.7 3.3l-1.1 1.1M7 20.5h9.2a4 4 0 0 0 .6-7.95A5.6 5.6 0 0 0 6.2 14 3.6 3.6 0 0 0 7 20.5z"/>'),
+  "出行":svgIcon('<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/>'),
+  "行人":svgIcon('<circle cx="13.5" cy="4.5" r="1.9"/><path d="M13 8l-2.6 4.2L13.2 15l.8 5.5M10.4 12.2L6.8 14.5M10.4 12.2L8 20.5M13 8l3.2 2.2 2.8.6M13 8l-3.4 1.6-2.4 2.9"/>'),
+  "股票":svgIcon('<path d="M4 4v15.5h16.5"/><path d="M7 15.5l4-4.5 3 2.5 5-6"/><path d="M15.5 7.5H19V11"/>'),
+  "彩票":svgIcon('<path d="M3.5 8.5a2.5 2.5 0 0 1 0 5v3h17v-3a2.5 2.5 0 0 1 0-5v-3h-17z"/><path d="M14.5 5.5v2M14.5 11v2M14.5 16.5v2"/>'),
+  "开业":svgIcon('<path d="M4.5 9.5L5.8 4h12.4l1.3 5.5a3.2 3.2 0 0 1-6.2 1 3.4 3.4 0 0 1-6.6 0 3.2 3.2 0 0 1-2.2-1z"/><path d="M5.5 13v7h13v-7M9.5 20v-4.5h5V20"/>')
+};
+function initControls(){
+  fillSelect($("inMonth"),1,12);fillSelect($("inDay"),1,31);
+  fillSelect($("inHour"),0,23,hourFmt);fillSelect($("inMinute"),0,59);
+  ["selM1","selM2"].forEach(function(id){fillSelect($(id),1,12)});
+  ["selD1","selD2"].forEach(function(id){fillSelect($(id),1,31)});
+  ["selH1","selH2"].forEach(function(id){fillSelect($(id),0,23,hourFmt)});
+  ["selMin1","selMin2"].forEach(function(id){fillSelect($(id),0,59)});
+  var man=$("inManual");
+  man.innerHTML='<option value="" aria-label="自动定局"></option>';
+  [-1,1].forEach(function(dun){for(var j=1;j<=9;j++){
+    var o=document.createElement("option");o.value=dun+","+j;
+    o.textContent=(dun===1?"阳遁":"阴遁")+j+"局";man.appendChild(o)}});
+  fillProvSelect($("inProv"),settings.province||"");
+  fillCitySelect($("inCity"),settings.province||"",settings.city||"");
+  fillDistSelect($("inDist"),settings.province||"",settings.city||"",settings.district||"");
+  var rail=$("catrail");
+  var all=document.createElement("button");
+  all.className="cat on";all.dataset.cat="";
+  all.innerHTML=CAT_ICONS["全盘"]+"<span>全盘</span>";
+  rail.appendChild(all);
+  CATEGORIES.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="cat";b.dataset.cat=c;
+    b.innerHTML=(CAT_ICONS[c]||"")+"<span>"+c+"</span>";
+    rail.appendChild(b);
+  });
+  rail.addEventListener("click",function(e){
+    var b=e.target.closest(".cat");if(!b)return;
+    rail.querySelectorAll(".cat").forEach(function(x){x.classList.toggle("on",x===b)});
+    if(!b.dataset.cat){state.tab="analysis";syncTabs();render();return}
+    openCategory(b.dataset.cat);
+  });
+}
+function setNow(){
+  var now=new Date();
+  $("inYear").value=now.getFullYear();$("inMonth").value=now.getMonth()+1;
+  $("inDay").value=now.getDate();$("inHour").value=now.getHours();
+  $("inMinute").value=now.getMinutes();
+  document.querySelector('input[name="cal"][value="solar"]').checked=true;
+  $("inLeap").checked=false;
+}
+function setSelectRange(){
+  var now=new Date(),end=new Date(now.getTime()+30*86400000);
+  $("selY1").value=now.getFullYear();$("selM1").value=now.getMonth()+1;
+  $("selD1").value=now.getDate();$("selH1").value=now.getHours();$("selMin1").value=0;
+  $("selY2").value=end.getFullYear();$("selM2").value=end.getMonth()+1;
+  $("selD2").value=end.getDate();$("selH2").value=end.getHours();$("selMin2").value=0;
+}
+function readInput(){
+  var y=parseInt($("inYear").value,10),m=+$("inMonth").value,d=+$("inDay").value;
+  var hh=+$("inHour").value,mm=+$("inMinute").value;
+  var cal=document.querySelector('input[name="cal"]:checked').value;
+  if(!y||y<1900||y>2100){toast("年份请填 1900–2100");return null}
+  var solar={y:y,m:m,d:d};
+  if(cal==="lunar"){
+    solar=lunarToSolar(y,m,d,$("inLeap").checked);
+    if(!solar){toast("这个农历日期不存在，请检查闰月与大小月");return null}
+  }else{
+    var chk=new Date(Date.UTC(y,m-1,d));
+    if(chk.getUTCMonth()!==m-1||chk.getUTCDate()!==d){toast("这个公历日期不存在");return null}
+  }
+  var manVal=$("inManual").value,manual=null;
+  if(manVal){var sp=manVal.split(",");manual={dun:+sp[0],ju:+sp[1]}}
+  return{input:{y:y,m:m,d:d,hh:hh,mm:mm,cal:cal,leap:$("inLeap").checked,
+      name:$("inName").value.trim(),thing:$("inThing").value.trim(),
+      place:$("inPlace").value.trim()||"未知地",manual:manVal,style:$("inStyle").value,
+      province:settings.province||"",city:settings.city||"",district:settings.district||"",
+      lon:settings.lon,lat:settings.lat,coordLevel:settings.coordLevel||"city",
+      custom:state.customParams?JSON.parse(JSON.stringify(state.customParams)):null},
+    y:solar.y,m:solar.m,d:solar.d,hh:hh,mm:mm,
+    name:$("inName").value.trim(),thing:$("inThing").value.trim(),
+    place:$("inPlace").value.trim()||"未知地",manual:manual,style:$("inStyle").value,
+    custom:state.customParams||null};
+}
+function makeCtx(y,m,d,hh,mm,extra){
+  extra=extra||{};
+  var cy=y,cm=m,cd=d,chh=hh,cmm=mm,solarNote="";
+  if(settings.solarTime){
+    var corr=solarCorrectionMin(y,m,d,settings.lon);
+    var t=new Date(Date.UTC(y,m-1,d,hh,mm)+Math.round(corr)*60000);
+    cy=t.getUTCFullYear();cm=t.getUTCMonth()+1;cd=t.getUTCDate();
+    chh=t.getUTCHours();cmm=t.getUTCMinutes();
+    solarNote="真太阳时校正："+settings.place+" 经度"+settings.lon+"°E，校正"+
+      (corr>=0?"+":"")+Math.round(corr)+"分钟，校正后 "+cy+"年"+cm+"月"+cd+"日"+chh+"时"+
+      ("0"+cmm).slice(-2)+"分（以下按校正后时间排盘）";
+  }
+  var p=pillars(cy,cm,cd,chh);
+  var plate=paiPanStyle(p,extra.style||"shi",extra.manual||null,extra.custom||null);
+  return{input:extra.input||null,y:cy,m:cm,d:cd,hh:chh,mm:cmm,
+    origY:y,origM:m,origD:d,origHh:hh,origMm:mm,
+    name:extra.name||"",thing:extra.thing||"",place:extra.place||settings.place,
+    geo:{lon:settings.lon,lat:settings.lat,coordLevel:settings.coordLevel},solarNote:solarNote,
+    lunar:lunarString(cy,cm,cd),p:p,plate:plate};
+}
+function doPai(){
+  var inp=readInput();if(!inp)return;
+  state.ctx=makeCtx(inp.y,inp.m,inp.d,inp.hh,inp.mm,inp);
+  var plate=state.ctx.plate;
+  $("status").textContent=plate.styleName+" · "+(plate.dun===1?"阳遁":"阴遁")+plate.ju+"局 · 值符"+
+    plate.zhiFuStar+" · 值使"+plate.zhiShiDoor;
+  render();
+  if(settings.autoSave&&state.booted&&state.ctx.input){
+    var key=JSON.stringify(state.ctx.input);
+    if(!state.records.length||JSON.stringify(state.records[0])!==key){
+      state.records.unshift(JSON.parse(key));
+      state.selRecord=0;renderRecords();saveLocal();
+    }
+  }
+}
+function miniBoardHtml(ctx){
+  var plate=ctx.plate,order=[4,9,2,3,5,7,8,1,6],html='<div class="miniboard">';
+  order.forEach(function(q){
+    var c=plate.palaces[q];
+    if(q===5){html+='<div class="mb center">中五宫<br>'+(plate.style==="fei"?(c.god+" · "+c.star+"<br>天 "+c.tian+"　地 "+c.earth):("地盘 "+c.earth))+"</div>";return}
+    html+='<div class="mb"><span class="g">'+c.god+"</span><br>"+
+      (c.star==="天芮"&&c.tian.length>1?"芮禽":c.star)+"　"+c.tian+"<br>"+c.door+"<br>"+
+      '<span class="d">'+c.name+q+"宫　地"+c.earth+(q===2?"┄"+plate.earth[5]:"")+"</span></div>";
+  });
+  return html+"</div>";
+}
+function linesToHtml(lines,ctx){
+  var html="",inMeta=false;
+  lines.forEach(function(ln){
+    if(ln.c==="ascii"){
+      if(inMeta){html+="</div>";inMeta=false}
+      html+=miniBoardHtml(ctx);return;
+    }
+    if(ln.c==="meta"){
+      if(!inMeta){html+='<div class="meta">';inMeta=true}
+      html+="<p>"+esc(ln.t)+"</p>";return;
+    }
+    if(inMeta){html+="</div>";inMeta=false}
+    html+='<p class="'+ln.c+'">'+esc(ln.t)+"</p>";
+  });
+  if(inMeta)html+="</div>";
+  return html;
+}
+function currentLines(){return state.ctx?buildAnalysis(state.ctx,settings.detail):[]}
+function renderAnalysis(){
+  $("pane").innerHTML='<div class="analysis">'+
+    linesToHtml(currentLines(),state.ctx)+"</div>";
+  $("pane").scrollTop=0;
+}
+function renderBoard(){
+  var ctx=state.ctx;if(!ctx)return;
+  var p=ctx.p,plate=ctx.plate,order=[4,9,2,3,5,7,8,1,6];
+  var html='<div class="boardwrap"><div class="boardinfo">'+
+    "<b>"+plate.styleName+"　"+(plate.dun===1?"阳遁":"阴遁")+plate.ju+"局</b>　"+p.term+" "+YUAN_NAME[plate.yuan]+
+    (plate.manualUsed?"（手工定局）":"")+"<br>"+esc(plate.dingNote)+
+    (plate.customNote?"<br>"+esc(plate.customNote):"")+"<br>"+
+    ctx.y+"年"+ctx.m+"月"+ctx.d+"日"+ctx.hh+"时"+("0"+ctx.mm).slice(-2)+"分"+
+    (ctx.lunar?"　农历"+ctx.lunar:"")+"<br>"+
+    p.year+"年 "+p.month+"月 "+p.day+"日 "+p.hour+"时　旬首"+plate.xunHead+"遁"+plate.yi+
+    "　空亡"+plate.kong+"　马星"+plate.ma+"<br>"+
+    "值符 "+plate.zhiFuStar+"落"+plate.fuRaw+"宫　值使 "+plate.zhiShiDoor+"落"+plate.shiRaw+"宫</div>";
+  html+='<div class="board">';
+  order.forEach(function(q){
+    var c=plate.palaces[q];
+    if(q===5){
+      html+='<div class="cell center"><div class="big">中五宫</div>'+
+        (plate.style==="fei"
+          ?"<div>"+c.god+" · "+c.star+"</div><div>天盘 "+c.tian+"　地盘 "+c.earth+"</div><div>九星飞宫入中</div>"
+          :"<div>地盘 "+c.earth+"</div><div>天禽寄坤二宫<br>随天芮转布</div>")+
+        '<div class="pal">'+(plate.dun===1?"阳遁":"阴遁")+plate.ju+"局</div></div>";
+      return;
+    }
+    var marks="";
+    if(c.isFu)marks+='<span class="mark fu">值符</span>';
+    if(c.isShi)marks+='<span class="mark shi">值使</span>';
+    if(settings.showMarks&&c.isKong)marks+='<span class="mark kong">空亡</span>';
+    if(settings.showMarks&&c.isMa)marks+='<span class="mark ma">马星</span>';
+    var seen={};
+    palacePatterns(plate,c).forEach(function(g){
+      if(g.luck==="平"||seen[g.name])return;seen[g.name]=1;
+      marks+='<span class="mark '+(g.luck==="吉"?"ji":"xiong")+'">'+g.name+"</span>";
+    });
+    html+='<div class="cell'+(c.isFu?" isfu":"")+(c.isShi?" isshi":"")+'">'+
+      '<div class="crow1"><span class="god">'+c.god+'</span><span class="pal">'+
+      c.name+q+"宫 · "+c.dir+"</span></div>"+
+      '<div><span class="star">'+c.star+(c.star==="天芮"&&c.tian.length>1?"·天禽":"")+'</span>　'+
+      '<span class="door '+(DOOR_LUCK[c.door]==="吉"?"ji":DOOR_LUCK[c.door]==="凶"?"xiong":"")+'">'+
+      c.door+"</span></div>"+
+      '<div class="gans">天 <span class="tg">'+c.tian+'</span>　地 <span class="dg">'+c.earth+"</span></div>"+
+      '<div class="marks">'+marks+"</div></div>";
+  });
+  html+="</div>";
+  html+='<div class="boardnote">上南下北、左东右西。每宫依次为'+(plate.style==="fei"?"九神":"八神")+'、九星、八门、天盘干/地盘干；'+
+    "红框为值符所临，蓝框为值使所临，红色标签为吉格、绿色标签为凶格。"+
+    (plate.style==="fei"?"飞宫小奇门九星飞宫入中五，八门飞布跳中五。":"中五宫天禽寄坤二宫，随天芮转布。")+"</div>"+
+    (function(){var sig=signatureLines();if(!sig.length)return"";
+      return '<div class="boardsig">'+sig.map(function(l){return esc(l.t)}).join("<br>")+"</div>"})()+
+    "</div>";
+  $("pane").innerHTML=html;$("pane").scrollTop=0;
+}
+function render(){
+  if(state.tab==="board")renderBoard();
+  else if(state.tab==="select")renderSelect();
+  else renderAnalysis();
+}
+function syncTabs(){
+  $("tabAnalysis").classList.toggle("on",state.tab==="analysis");
+  $("tabBoard").classList.toggle("on",state.tab==="board");
+  $("tabSelect").classList.toggle("on",state.tab==="select");
+  $("barPai").style.display=state.tab==="select"?"none":"flex";
+  $("barSelect").style.display=state.tab==="select"?"flex":"none";
+}
+/* ---- 记录 ---- */
+function renderRecords(){
+  var list=$("rlist");
+  if(!state.records.length){
+    list.innerHTML='<div class="empty">暂无记录。<br>排好一盘后点下方「保存当前」，记录会出现在这里并保存在本机，点一条即可回看那一盘。</div>';
+    return;
+  }
+  list.innerHTML="";
+  state.records.forEach(function(r,i){
+    var div=document.createElement("div");
+    div.className="ritem"+(i===state.selRecord?" sel":"");
+    div.title=(r.thing||"")+" "+(+r.y||0)+"-"+(+r.m||0)+"-"+(+r.d||0)+" "+(+r.hh||0)+":"+("0"+(+r.mm||0)).slice(-2);
+    div.innerHTML='<span class="rname">'+esc(r.name||"某人")+'</span><span class="rdate">'+
+      (r.cal==="lunar"?"农":"公")+(+r.y||0)+"-"+(+r.m||0)+"-"+(+r.d||0)+"</span>";
+    div.addEventListener("click",function(){loadRecord(i)});
+    list.appendChild(div);
+  });
+}
+function saveRecord(){
+  if(!state.ctx||!state.ctx.input){toast("先排一盘再保存");return}
+  state.records.unshift(JSON.parse(JSON.stringify(state.ctx.input)));
+  state.selRecord=0;renderRecords();saveLocal();toast("已保存到记录列表");
+}
+function loadRecord(i){
+  var r=state.records[i];if(!r)return;
+  state.selRecord=i;
+  $("inYear").value=r.y;$("inMonth").value=r.m;$("inDay").value=r.d;
+  $("inHour").value=r.hh;$("inMinute").value=r.mm;
+  document.querySelector('input[name="cal"][value="'+(r.cal||"solar")+'"]').checked=true;
+  $("inLeap").checked=!!r.leap;
+  $("inName").value=r.name||"";$("inThing").value=r.thing||"";
+  $("inStyle").value=STYLE_NAME[r.style]?r.style:"shi";
+  if(r.province!==undefined){settings.province=r.province||"";settings.city=r.city||"";
+    settings.district=r.district||"";migratePlace()}
+  if(isFinite(+r.lon)&&r.lon)settings.lon=+r.lon;
+  if(isFinite(+r.lat)&&r.lat)settings.lat=+r.lat;
+  if(r.coordLevel)settings.coordLevel=r.coordLevel;
+  settings.place=r.place||settings.place;
+  state.customParams=r.custom||null;
+  applySettings();
+  $("inPlace").value=r.place||settings.place;
+  $("inManual").value=r.manual||"";
+  renderRecords();state.tab="analysis";syncTabs();doPai();
+}
+function deleteRecord(){
+  if(state.selRecord<0||!state.records[state.selRecord]){toast("先点选一条记录再删除");return}
+  state.records.splice(state.selRecord,1);state.selRecord=-1;
+  renderRecords();saveLocal();toast("已删除该记录");
+}
+function download(name,text,type){
+  var blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+}
+function linesToText(lines,ctx){
+  return lines.map(function(l){return l.t==="@@ASCII@@"?asciiBoard(ctx):l.t}).join("\n");
+}
+function exportText(){
+  if(!state.ctx)return;
+  var c=state.ctx;
+  download("奇门排盘-"+c.y+c.m+c.d+"-"+c.hh+c.mm+".txt",linesToText(currentLines(),c));
+  toast("分析文本已导出（含九宫盘图）");
+}
+function copyTextOf(text){
+  function done(){toast("已复制")}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done()});
+  else{fallbackCopy(text);done()}
+}
+function fallbackCopy(t){
+  var ta=document.createElement("textarea");
+  ta.value=t;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy")}catch(e){}
+  ta.remove();
+}
+/* ---- 弹窗 ---- */
+function openModal(title,bodyHtml,footButtons,wide){
+  $("mtitle").textContent=title;
+  $("mbody").innerHTML=bodyHtml;
+  $("modalBox").className="modal"+(wide?" wide":"");
+  var foot=$("mfoot");foot.innerHTML="";
+  (footButtons||[{label:"确定",primary:true,fn:closeModal}]).forEach(function(b){
+    var btn=document.createElement("button");
+    btn.className="btn"+(b.primary?" primary":"");btn.textContent=b.label;
+    if(b.primary)btn.style.letterSpacing="2px";
+    btn.addEventListener("click",b.fn);foot.appendChild(btn);
+  });
+  $("modalbg").classList.add("show");
+  $("mbody").scrollTop=0;
+}
+function closeModal(){$("modalbg").classList.remove("show")}
+function openCategory(cat,displayName){
+  if(!state.ctx){toast("先排一盘");return}
+  var lines=categoryLines(state.ctx,cat,displayName);
+  openModal((displayName||cat)+"分析",'<div class="analysis">'+linesToHtml(lines,state.ctx)+"</div>",[
+    {label:"复制"+(displayName||cat)+"分析",fn:function(){copyTextOf(linesToText(lines,state.ctx))}},
+    {label:"关闭",primary:true,fn:closeModal}
+  ],true);
+}
+var CUSTOM_CATS=[["经营求财","求财"],["婚姻恋爱","婚姻"],["疾病预测","疾病"],
+  ["预测工作","工作"],["求学考试","考试"],["官司诉讼","诉讼"],["天时气象","天气"],
+  ["出行远行","出行"],["行人归期","行人"],["股票行情","股票"],["彩票偏财","彩票"],
+  ["开业开张","开业"],["综合分析",""]];
+function manualOptionsHtml(selVal){
+  var html='<option value="">（空白）自动定局</option>';
+  [-1,1].forEach(function(dun){for(var j=1;j<=9;j++){
+    var v=dun+","+j;
+    html+='<option value="'+v+'"'+(v===selVal?" selected":"")+">"+
+      (dun===1?"阳遁":"阴遁")+j+"局</option>"}});
+  return html;
+}
+function openCustom(){
+  var opts=CUSTOM_CATS.map(function(c){
+    return '<option value="'+c[1]+'" data-label="'+c[0]+'">'+c[0]+"</option>"}).join("");
+  var styleOpts=Object.keys(STYLE_NAME).map(function(k){
+    return '<option value="'+k+'"'+(k===$("inStyle").value?" selected":"")+">"+STYLE_NAME[k]+"</option>"}).join("");
+  var cp=state.customParams||{};
+  var starOpts='<option value="">按时间排（不指定）</option>'+
+    ["天蓬","天芮","天冲","天辅","天禽","天心","天柱","天任","天英"].map(function(n){
+      return '<option value="'+n+'"'+(n===cp.fuStar?" selected":"")+">"+n+"</option>"}).join("");
+  var doorOpts='<option value="">按时间排（不指定）</option>'+
+    ["休门","生门","伤门","杜门","景门","死门","惊门","开门"].map(function(n){
+      return '<option value="'+n+'"'+(n===cp.shiDoor?" selected":"")+">"+n+"</option>"}).join("");
+  function palaceOpts(sel){
+    var h='<option value="0">按时间排（不指定）</option>';
+    for(var q=1;q<=9;q++)h+='<option value="'+q+'"'+(q===sel?" selected":"")+">"+
+      PALACE[q][0]+q+"宫（"+PALACE[q][1]+"）</option>";
+    return h;
+  }
+  var html='<div class="geoform">'+
+    '<label>选择类别</label><select id="customCat">'+opts+"</select>"+
+    '<label>占问事宜</label><input type="text" id="customThing" placeholder="关心的事情" value="'+
+      esc($("inThing").value.trim())+'">'+
+    '<label>盘式</label><select id="customStyle">'+styleOpts+"</select>"+
+    '<label>手工定局</label><select id="customManual">'+manualOptionsHtml($("inManual").value)+"</select>"+
+    '<label>值符星</label><select id="customFuStar">'+starOpts+"</select>"+
+    '<label>值使门</label><select id="customShiDoor">'+doorOpts+"</select>"+
+    '<label>值符落宫</label><select id="customFuPalace">'+palaceOpts(cp.fuPalace||0)+"</select>"+
+    '<label>值使落宫</label><select id="customShiPalace">'+palaceOpts(cp.shiPalace||0)+"</select>"+
+    "</div>"+
+    '<p style="color:var(--muted)">按当前底部的时间与地点排盘。手工定局空白为自动定局，其后阴遁1–9局、阳遁1–9局，与底部同步。值符星、值使门、值符落宫、值使落宫默认「按时间排」不干预；指定后按所选星/门/宫位转盘（飞宫小奇门按飞盘）布其余门星神，分析头部会注明自定义内容。点底部「排盘」恢复按时间正常排盘。</p>';
+  openModal("自定义盘",html,[
+    {label:"查看",primary:true,fn:function(){
+      var sel=$("customCat"),cat=sel.value,
+          label=sel.options[sel.selectedIndex].dataset.label;
+      $("inThing").value=$("customThing").value.trim();
+      $("inStyle").value=$("customStyle").value;
+      $("inManual").value=$("customManual").value;
+      var params={fuStar:$("customFuStar").value,shiDoor:$("customShiDoor").value,
+        fuPalace:+$("customFuPalace").value||0,shiPalace:+$("customShiPalace").value||0};
+      state.customParams=(params.fuStar||params.shiDoor||params.fuPalace||params.shiPalace)?params:null;
+      doPai();
+      if(!state.ctx)return;
+      if(state.customParams)toast("已按自定义盘排盘："+state.ctx.plate.customNote);
+      if(!cat){
+        var lines=currentLines();
+        openModal("综合分析",'<div class="analysis">'+linesToHtml(lines,state.ctx)+"</div>",[
+          {label:"复制综合分析",fn:function(){copyTextOf(linesToText(lines,state.ctx))}},
+          {label:"关闭",primary:true,fn:closeModal}],true);
+      }else openCategory(cat,label);
+    }},
+    {label:"关闭",fn:closeModal}
+  ]);
+}
+/* ---- 万年历 ---- */
+var calSel=null;
+function openCalendar(){
+  var now=new Date();
+  var cy=parseInt($("inYear").value,10)||now.getFullYear();
+  var cm=+$("inMonth").value||now.getMonth()+1;
+  calSel={y:cy,m:cm,d:+$("inDay").value||now.getDate()};
+  var html='<div class="calhead">'+
+    '<button class="btn" id="calPrev">‹ 上月</button>'+
+    '<input type="number" id="calYear" min="1900" max="2100" style="width:92px"> 年'+
+    '<select id="calMonth"></select> 月'+
+    '<button class="btn" id="calNext">下月 ›</button>'+
+    '<button class="btn blue" id="calToday">当前时间</button></div>'+
+    '<div class="calgrid" id="calGrid"></div>'+
+    '<div class="calopts"><label><input type="checkbox" id="calJieqi"> 节气换月（月柱按节气交接换月；不勾则按农历月）</label></div>'+
+    '<p id="calInfo" style="color:var(--muted);margin:10px 0 0"></p>';
+  openModal("万年历",html,[
+    {label:"取消",fn:closeModal},
+    {label:"选定并排盘",primary:true,fn:function(){
+      if(!calSel)return;
+      $("inYear").value=calSel.y;$("inMonth").value=calSel.m;$("inDay").value=calSel.d;
+      document.querySelector('input[name="cal"][value="solar"]').checked=true;
+      $("inLeap").checked=false;
+      closeModal();state.tab="analysis";syncTabs();doPai();
+      toast("已按 "+calSel.y+"-"+calSel.m+"-"+calSel.d+" 排盘");
+    }}
+  ],true);
+  fillSelect($("calMonth"),1,12);
+  $("calYear").value=cy;$("calMonth").value=cm;
+  $("calJieqi").checked=settings.jieqiMonth;
+  function draw(){
+    var y=parseInt($("calYear").value,10),m=+$("calMonth").value;
+    if(!y||y<1900||y>2100)return;
+    var first=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+    var days=new Date(Date.UTC(y,m,0)).getUTCDate();
+    var today=new Date();
+    var grid=$("calGrid"),html2="";
+    ["日","一","二","三","四","五","六"].forEach(function(w){html2+='<div class="dow">周'+w+"</div>"});
+    for(var i=0;i<first;i++)html2+='<div class="calday blank"></div>';
+    var prevTerm=null;
+    for(var d=1;d<=days;d++){
+      var lp=lunarParts(y,m,d);
+      var ld=lp?LUNAR_DAY[parseInt(lp.day,10)-1]:"";
+      if(lp&&parseInt(lp.day,10)===1)ld=lp.month;
+      var ti=termInfo(Date.UTC(y,m-1,d,12));
+      var termLabel="";
+      if(prevTerm!==null&&ti.term!==prevTerm)termLabel=ti.term;
+      if(d===1){
+        var ti0=termInfo(Date.UTC(y,m-1,0,12));
+        if(ti.term!==ti0.term)termLabel=ti.term;
+      }
+      prevTerm=ti.term;
+      var cls="calday"+
+        (y===today.getFullYear()&&m===today.getMonth()+1&&d===today.getDate()?" today":"")+
+        (calSel&&calSel.y===y&&calSel.m===m&&calSel.d===d?" sel":"");
+      html2+='<button class="'+cls+'" data-d="'+d+'"><div class="sd">'+d+'</div>'+
+        '<div class="ld">'+esc(ld)+'</div>'+
+        (termLabel?'<div class="term">'+termLabel+"</div>":"")+"</button>";
+    }
+    grid.innerHTML=html2;
+    grid.querySelectorAll(".calday[data-d]").forEach(function(el){
+      el.addEventListener("click",function(){
+        calSel={y:y,m:m,d:+el.dataset.d};draw();
+      });
+    });
+    if(calSel){
+      var p=pillars(calSel.y,calSel.m,calSel.d,12);
+      $("calInfo").textContent="已选："+calSel.y+"年"+calSel.m+"月"+calSel.d+"日　农历"+
+        lunarString(calSel.y,calSel.m,calSel.d)+"　"+p.year+"年 "+p.month+"月 "+p.day+"日　节气："+p.term;
+    }
+  }
+  $("calYear").addEventListener("change",draw);
+  $("calMonth").addEventListener("change",draw);
+  $("calPrev").addEventListener("click",function(){
+    var y=parseInt($("calYear").value,10),m=+$("calMonth").value-1;
+    if(m<1){m=12;y--}$("calYear").value=y;$("calMonth").value=m;draw();
+  });
+  $("calNext").addEventListener("click",function(){
+    var y=parseInt($("calYear").value,10),m=+$("calMonth").value+1;
+    if(m>12){m=1;y++}$("calYear").value=y;$("calMonth").value=m;draw();
+  });
+  $("calToday").addEventListener("click",function(){
+    var n=new Date();
+    $("calYear").value=n.getFullYear();$("calMonth").value=n.getMonth()+1;
+    calSel={y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};
+    $("inHour").value=n.getHours();$("inMinute").value=n.getMinutes();
+    draw();
+  });
+  $("calJieqi").addEventListener("change",function(){
+    settings.jieqiMonth=this.checked;saveLocal();applySettings();draw();
+    toast(this.checked?"已开启节气换月":"已改为农历换月");
+  });
+  draw();
+}
+/* ---- 经纬度设置 ---- */
+function openGeo(){
+  var html='<div class="geoform">'+
+    '<label>省份</label><select id="geoProv"></select>'+
+    '<label>地级市</label><select id="geoCity"></select>'+
+    '<label>区/县/县级市</label><select id="geoDist"></select>'+
+    '<label>地点名</label><input type="text" id="geoPlace" value="'+esc(settings.place)+'">'+
+    '<label>经度（东经）</label><input type="number" id="geoLon" step="0.01" min="70" max="140" value="'+settings.lon+'">'+
+    '<label>纬度（北纬）</label><input type="number" id="geoLat" step="0.01" min="0" max="55" value="'+settings.lat+'">'+
+    '<label>真太阳时</label><label style="color:var(--ink)"><input type="checkbox" id="geoSolar"'+
+      (settings.solarTime?" checked":"")+'> 开启校正（按经度差每度4分钟 + 时差方程）</label>'+
+    "</div>"+
+    '<p style="color:var(--muted)">先选省份、再选地级市、再选区/县/县级市（如江西省-赣州市-龙南市），地点名与经纬度自动填好；有区县坐标的用区县坐标，没有的用所属地级市坐标。也可以手动改地点名和经纬度。北京时间以东经120°为准，地点越靠西真太阳时越晚：如江西省-赣州市-龙南市（114.79°E）约比北京时间慢21分钟左右。开启真太阳时后排盘按校正后时间计算，分析头部会注明校正分钟数。纬度仅作记录，不参与时辰校正。</p>';
+  openModal("经纬度设置",html,[
+    {label:"取消",fn:closeModal},
+    {label:"确定",primary:true,fn:function(){
+      var lon=parseFloat($("geoLon").value),lat=parseFloat($("geoLat").value);
+      if(isNaN(lon)||lon<70||lon>140){toast("经度请填 70–140");return}
+      if(isNaN(lat)||lat<0||lat>55){toast("纬度请填 0–55");return}
+      settings.lon=lon;settings.lat=lat;
+      settings.province=$("geoProv").value;settings.city=$("geoCity").value;
+      settings.district=$("geoDist").value||"";
+      settings.coordLevel=DISTRICT_COORDS[settings.province+"|"+settings.city+"|"+settings.district]
+        ?"district":"city";
+      settings.place=$("geoPlace").value.trim()||placeLabel(settings.province,settings.city);
+      settings.solarTime=$("geoSolar").checked;
+      saveLocal();applySettings();closeModal();doPai();
+      toast("经纬度已保存："+settings.place+" "+lon+"°E，"+lat+"°N"+
+        (settings.solarTime?"，真太阳时校正已开启":""));
+    }}
+  ]);
+  fillProvSelect($("geoProv"),settings.province||"");
+  fillCitySelect($("geoCity"),settings.province||"",settings.city||"");
+  fillDistSelect($("geoDist"),settings.province||"",settings.city||"",settings.district||"");
+  function geoPick(){
+    var prov=$("geoProv").value,city=$("geoCity").value,dist=$("geoDist").value||"";
+    var c=findCity(prov,city),dc=DISTRICT_COORDS[prov+"|"+city+"|"+dist];
+    if(c){$("geoCity").value=c.name;
+      if(dc){$("geoLon").value=dc[0];$("geoLat").value=dc[1]}
+      else{$("geoLon").value=c.lon;$("geoLat").value=c.lat}
+      $("geoPlace").value=placeLabel(prov,c.name,dist)}
+    else $("geoPlace").value="未知地";
+  }
+  $("geoProv").addEventListener("change",function(){
+    fillCitySelect($("geoCity"),this.value,"");
+    fillDistSelect($("geoDist"),this.value,$("geoCity").value,"");geoPick()});
+  $("geoCity").addEventListener("change",function(){
+    fillDistSelect($("geoDist"),$("geoProv").value,this.value,"");geoPick()});
+  $("geoDist").addEventListener("change",geoPick);
+}
+/* ---- 出行密诀 ---- */
+var DOOR_OMEN={"开门":"见贵人、官府、开业招牌","休门":"见水、妇人、休息场所","生门":"见田产、牲畜、生意人",
+  "伤门":"见车马、争斗、受伤之人","杜门":"见匠人、技术人员、关闭的门","景门":"见文书、火光、消息传来",
+  "死门":"见丧事、旧物、停滞之象","惊门":"闻鸟鸣、口舌、惊扰之事"};
+var GOD_OMEN={"值符":"遇长辈贵人","腾蛇":"遇怪异虚惊","太阴":"遇暗中相助之人","六合":"遇撮合谈判之人",
+  "白虎":"防道路险阻","玄武":"防小人遗失","九地":"宜缓行守成","九天":"宜高歌猛进"};
+function mijueHtml(ctx){
+  var plate=ctx.plate,p=ctx.p;
+  var rows=[1,8,3,4,9,2,7,6].map(function(q){
+    var c=plate.palaces[q];
+    var num=q+(DOOR_LUCK[c.door]==="吉"?10:DOOR_LUCK[c.door]==="凶"?30:20)+
+      (["值符","六合","九天","太阴"].indexOf(c.god)>=0?0:5);
+    var luck=cellScore(plate,c)>=2?"吉":cellScore(plate,c)<=-2?"凶":"平";
+    return{q:q,c:c,num:num,luck:luck,score:cellScore(plate,c)};
+  });
+  var best=rows.slice().sort(function(a,b){return b.score-a.score}).slice(0,2);
+  var html='<div class="selwrap"><h3>出行密诀</h3>'+
+    "<p>出行公历："+ctx.y+"年"+ctx.m+"月"+ctx.d+"日"+ctx.hh+"时"+("0"+ctx.mm).slice(-2)+"分</p>"+
+    "<p>当日干支："+p.year+"年 "+p.month+"月 "+p.day+"日 "+p.hour+"时　"+
+    (plate.dun===1?"阳遁":"阴遁")+plate.ju+"局</p>"+
+    "<p><b>宜往方向："+best.map(function(r){return r.c.dir+"（"+r.c.door+"，数字"+r.num+"）"}).join("、")+"</b></p>"+
+    '<table class="mijue"><tr><th>方位</th><th>数字</th><th>门星神</th><th>吉凶</th><th>途中象意</th></tr>';
+  rows.forEach(function(r){
+    html+='<tr'+(r.luck==="吉"?' class="lucky"':"")+'><td>'+r.c.dir+"（"+r.c.name+r.q+'宫）</td><td><b>'+
+      r.num+"</b></td><td>"+r.c.door+" · "+r.c.star+" · "+r.c.god+"</td><td>"+r.luck+"</td><td>"+
+      DOOR_OMEN[r.c.door]+"；"+GOD_OMEN[r.c.god]+"</td></tr>";
+  });
+  html+="</table>"+
+    "<p>提示：每个数字都有它对应的出行方向与途中事物，要方向对、碰见的事物也对上，密诀才算应验；"+
+    "数字由宫数与门、神吉凶组合而成（吉门十几、平门二十几、凶门三十几），出发前默记宜往方位的数字，途中留意对应象意。</p>"+
+    "<p>出行宜选吉门方位，避开死门、惊门所临方向；途中遇凶象宜缓行、绕行，不必强行赶路。</p></div>";
+  return html;
+}
+function showMijue(){
+  var now=new Date();
+  state.mijueCtx=makeCtx(now.getFullYear(),now.getMonth()+1,now.getDate(),
+    now.getHours(),now.getMinutes(),{place:settings.place});
+  state.selectView="mijue";state.tab="select";syncTabs();render();
+}
+/* ---- 奇门选择：查找 ---- */
+var JI_LIST=["青龙返首","飞鸟跌穴","玉女守门","三奇得使","天遁","地遁","人遁","神遁","鬼遁",
+  "龙遁","虎遁","风遁","云遁","天辅吉格","奇仪相合","青龙耀明","月奇相合","玉兔当阳","火烧天门"];
+var XIONG_LIST=["刑格","悖格","格格","六仪击刑","五不遇时","伏吟","反吟","门迫","入墓","三奇入墓",
+  "青龙逃走","白虎猖狂","荧入太白","太白入荧","值符飞宫","天乙飞宫","空亡"];
+var FIND_GROUPS=[
+  {id:"god",title:"神盘",items:["值符","腾蛇","太阴","六合","白虎","玄武","九地","九天"]},
+  {id:"star",title:"九星",items:["天英","天蓬","天芮","天冲","天辅","天禽","天心","天柱","天任"]},
+  {id:"tian",title:"天盘奇仪",items:["乙","丙","丁","戊","己","庚","辛","壬","癸"]},
+  {id:"door",title:"八门",items:["景门","休门","死门","伤门","杜门","开门","惊门","生门"]},
+  {id:"di",title:"地盘奇仪",items:["乙","丙","丁","戊","己","庚","辛","壬","癸"]}
+];
+function openFind(){
+  var html='<p class="findnote">输入所落的宫位数，输入 0 表示不用此项。宫位数：坎=1、坤=2、震=3、巽=4、乾=6、兑=7、艮=8、离=9（中五宫填 5，仅值符/值使落宫可用）。每组右侧「同时成立」勾选时，该组所填条件须全部满足；不勾时满足其一即可。</p>'+
+    '<div class="findgrid"><div>';
+  FIND_GROUPS.forEach(function(g){
+    html+='<div class="fgroup"><div class="fghead"><b>'+g.title+'</b>'+
+      '<label><input type="checkbox" id="fgAll-'+g.id+'" checked> 同时成立</label></div><div class="fitems">';
+    g.items.forEach(function(it){
+      html+='<span class="fitem">'+it+' <input type="number" min="0" max="9" value="0" id="f-'+g.id+"-"+it+'"></span>';
+    });
+    html+="</div></div>";
+  });
+  html+='<div class="fgroup"><div class="fghead"><b>值符 / 值使落宫</b></div><div class="fitems">'+
+    '<span class="fitem">值符落宫 <input type="number" min="0" max="9" value="0" id="f-fu"></span>'+
+    '<span class="fitem">值使落宫 <input type="number" min="0" max="9" value="0" id="f-shi"></span>'+
+    "</div></div></div><div>";
+  html+='<div class="fgroup"><div class="fghead"><b>选定吉格</b>'+
+    '<label><input type="checkbox" id="fgAll-ji" checked> 同时成立</label></div><div class="fchecks">';
+  JI_LIST.forEach(function(n){html+='<label><input type="checkbox" class="f-ji" value="'+n+'"> '+n+"</label>"});
+  html+='</div></div><div class="fgroup"><div class="fghead"><b>去除凶格</b>'+
+    '<label><input type="checkbox" id="fgAll-xiong" checked> 同时成立</label></div><div class="fchecks">';
+  XIONG_LIST.forEach(function(n){html+='<label><input type="checkbox" class="f-xiong" value="'+n+'"> '+n+"</label>"});
+  html+="</div></div></div></div>"+
+    '<div class="findfoot"><label><input type="radio" name="findMode" value="all" checked> 条件同时成立</label>'+
+    '<label><input type="radio" name="findMode" value="any"> 条件部分成立</label></div>';
+  openModal("查找条件",html,[
+    {label:"清除",fn:function(){
+      document.querySelectorAll("#mbody input[type=number]").forEach(function(el){el.value=0});
+      document.querySelectorAll("#mbody .f-ji,#mbody .f-xiong").forEach(function(el){el.checked=false});
+    }},
+    {label:"取消",fn:closeModal},
+    {label:"确定",primary:true,fn:function(){
+      var cond=readFindCond();
+      if(!cond.groups.length&&!cond.ji.length&&!cond.xiong.length&&!cond.fu&&!cond.shi){
+        toast("请至少设定一个条件");return;
+      }
+      closeModal();runSearch(cond);
+    }}
+  ],true);
+}
+function readFindCond(){
+  var cond={groups:[],ji:[],xiong:[],fu:+$("f-fu").value||0,shi:+$("f-shi").value||0,
+    jiAll:$("fgAll-ji").checked,xiongAll:$("fgAll-xiong").checked,
+    mode:document.querySelector('input[name="findMode"]:checked').value};
+  FIND_GROUPS.forEach(function(g){
+    var items=[];
+    g.items.forEach(function(it){
+      var v=+$("f-"+g.id+"-"+it).value||0;
+      if(v>=1&&v<=9)items.push({name:it,palace:v});
+    });
+    if(items.length)cond.groups.push({id:g.id,title:g.title,items:items,all:$("fgAll-"+g.id).checked});
+  });
+  document.querySelectorAll(".f-ji:checked").forEach(function(el){cond.ji.push(el.value)});
+  document.querySelectorAll(".f-xiong:checked").forEach(function(el){cond.xiong.push(el.value)});
+  return cond;
+}
+function palaceOfItem(plate,groupId,name){
+  var c=null;
+  if(groupId==="god")c=palaceOfGod(plate,name);
+  else if(groupId==="star")c=palaceOfStar(plate,name);
+  else if(groupId==="door")c=palaceOfDoor(plate,name);
+  else if(groupId==="tian")c=palaceOfTianGan(plate,name);
+  else if(groupId==="di")c=palaceOfDiGan(plate,name);
+  return c?c.num:0;
+}
+function evalCond(ctx,cond){
+  var plate=ctx.plate,pats=allPatterns(ctx);
+  var patNames={};pats.forEach(function(g){patNames[g.name]=1});
+  var units=[],hits=[];
+  cond.groups.forEach(function(g){
+    var res=g.items.map(function(it){
+      var ok=palaceOfItem(plate,g.id,it.name)===it.palace;
+      if(ok)hits.push(it.name+"落"+it.palace+"宫");
+      return ok;
+    });
+    units.push(g.all?res.every(Boolean):res.some(Boolean));
+  });
+  if(cond.ji.length){
+    var jr=cond.ji.map(function(n){var ok=!!patNames[n];if(ok)hits.push("吉格·"+n);return ok});
+    units.push(cond.jiAll?jr.every(Boolean):jr.some(Boolean));
+  }
+  if(cond.xiong.length){
+    var xr=cond.xiong.map(function(n){return !patNames[n]});
+    var xok=cond.xiongAll?xr.every(Boolean):xr.some(Boolean);
+    if(xok)hits.push("已去除凶格："+cond.xiong.join("、"));
+    units.push(xok);
+  }
+  if(cond.fu){var fok=plate.fuRaw===cond.fu;if(fok)hits.push("值符落"+cond.fu+"宫");units.push(fok)}
+  if(cond.shi){var sok=plate.shiRaw===cond.shi;if(sok)hits.push("值使落"+cond.shi+"宫");units.push(sok)}
+  var pass=cond.mode==="all"?units.every(Boolean):units.some(Boolean);
+  return{pass:pass,hits:hits};
+}
+function runSearch(cond){
+  var y1=parseInt($("selY1").value,10),m1=+$("selM1").value,d1=+$("selD1").value,
+      h1=+$("selH1").value,min1=+$("selMin1").value;
+  var y2=parseInt($("selY2").value,10),m2=+$("selM2").value,d2=+$("selD2").value,
+      h2=+$("selH2").value,min2=+$("selMin2").value;
+  var start=Date.UTC(y1,m1-1,d1,h1,min1),end=Date.UTC(y2,m2-1,d2,h2,min2);
+  if(isNaN(start)||isNaN(end)||end<start){toast("开始/结束时间不正确");return}
+  var maxSpan=366*86400000,limited=false;
+  if(end-start>maxSpan){end=start+maxSpan;limited=true}
+  var results=[],scanned=0;
+  for(var t=start;t<=end&&results.length<200;t+=2*3600000){
+    var dt=new Date(t);scanned++;
+    var ctx=makeCtx(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),
+      dt.getUTCHours(),dt.getUTCMinutes(),{place:settings.place});
+    var ev=evalCond(ctx,cond);
+    if(ev.pass)results.push({t:t,ctx:ctx,hits:ev.hits});
+  }
+  state.results=results;state.selectView="results";
+  state.searchMeta={scanned:scanned,limited:limited,
+    start:start,end:end,cond:cond};
+  render();
+  toast("查找完成：共扫 "+scanned+" 个时辰，找到 "+results.length+" 盘"+
+    (limited?"（范围超过一年，已按一年上限查找）":""));
+}
+function renderSelect(){
+  var pane=$("pane");
+  if(state.selectView==="mijue"&&state.mijueCtx){
+    pane.innerHTML=mijueHtml(state.mijueCtx);pane.scrollTop=0;return;
+  }
+  if(state.selectView==="results"){
+    var meta=state.searchMeta||{};
+    var html='<div class="selwrap"><h3>查找结果</h3>'+
+      "<p>共扫描 "+(meta.scanned||0)+" 个时辰，找到 <b>"+state.results.length+"</b> 盘"+
+      (meta.limited?"（范围超过一年，已按一年上限查找）":"")+
+      (state.results.length>=200?"（已达 200 条上限，请缩小范围或加条件）":"")+
+      "。点任意一条，把那一盘载入奇门分析。</p>";
+    if(!state.results.length)
+      html+="<p>没有符合条件的时辰。可以放宽条件：减少宫位限定、改「条件部分成立」，或扩大时间范围再查。</p>";
+    state.results.forEach(function(r,i){
+      var c=r.ctx,p=c.p,plate=c.plate;
+      html+='<button class="result" data-i="'+i+'"><b>'+
+        c.origY+"年"+c.origM+"月"+c.origD+"日"+c.origHh+"时"+("0"+c.origMm).slice(-2)+"分</b>　"+
+        p.year+"年 "+p.month+"月 "+p.day+"日 "+p.hour+"时　"+
+        (plate.dun===1?"阳遁":"阴遁")+plate.ju+"局　值符"+plate.zhiFuStar+"落"+plate.fuRaw+
+        "宫　值使"+plate.zhiShiDoor+"落"+plate.shiRaw+'宫<br><span class="hits">命中：'+
+        esc(r.hits.join("；")||"—")+"</span></button>";
+    });
+    html+="</div>";
+    pane.innerHTML=html;pane.scrollTop=0;
+    pane.querySelectorAll(".result").forEach(function(el){
+      el.addEventListener("click",function(){
+        var r=state.results[+el.dataset.i];if(!r)return;
+        var c=r.ctx;
+        $("inYear").value=c.origY;$("inMonth").value=c.origM;$("inDay").value=c.origD;
+        $("inHour").value=c.origHh;$("inMinute").value=c.origMm;
+        document.querySelector('input[name="cal"][value="solar"]').checked=true;
+        $("inLeap").checked=false;$("inManual").value="";$("inStyle").value="shi";
+        state.tab="analysis";syncTabs();doPai();
+        toast("已载入该时辰的盘");
+      });
+    });
+    return;
+  }
+  pane.innerHTML='<div class="selwrap"><h3>奇门选择</h3>'+
+    "<p>在底部设定开始时间与结束时间，点「查找」设定宫位、吉格、凶格等条件，"+
+    "即可在时间范围内以时家奇门按每个时辰逐盘筛选，找出符合条件的良辰。</p>"+
+    "<p>点「出行密诀」，查看当前时间的宜往方向、方位数字与途中象意。</p>"+
+    "<p>常用选法：出行选生门、开门落吉宫并去除刑格、门迫；求财选生门临吉宫；"+
+    "办事选值符落宫得力、去除五不遇时与伏吟反吟。</p></div>";
+  pane.scrollTop=0;
+}
+/* ---- 菜单 ---- */
+var HELP_HTML=
+  "<p><b>排盘</b>：底部填年、月、日、时、分，选公历或农历（农历闰月勾选「农历闰月」），填姓名与占问事宜，选盘式，点「排盘」。打开页面自动按当前时间排一盘。排盘按钮上方有「保存记录」与「自定义盘」：自定义盘弹窗选类别（经营求财、婚姻恋爱、疾病预测、预测工作、求学考试、官司诉讼、天时气象、出行远行、行人归期、股票行情、彩票偏财、开业开张、综合分析）点「查看」出该类别分析。</p>"+
+  "<p><b>地点</b>：底部地点三级选择，省份→地级市→区/县/县级市（如江西省→赣州市→龙南市），全国区县名单齐全，地点名与经纬度自动填好（有区县坐标用区县坐标，没有用市级坐标），真太阳时校正随之生效；选「未知地」则不带地点。经纬度设置弹窗里是同一套三级选择，也可手动改经纬度。</p>"+
+  "<p><b>五种盘式</b>：时家奇门（转盘拆补法）；日家奇门（二至分阴阳、六十日一元，阳遁一七四、阴遁九三六，值符随日干、值使随日支）；月家奇门（阴遁，甲己年四孟上元阴一、四仲中元阴七、四季下元阴四，一元五年，值符随月干、值使随月支）；年家奇门（阴遁，六十年一元，上元阴一、中元阴四、下元阴七，值符随年干、值使随年支）；飞宫小奇门（飞盘式，九星飞宫入中五、八门飞布、九神飞布）。分析头部注明盘式与定局依据。</p>"+
+  "<p><b>手工定局</b>：下拉第一项空白为自动定局，其后依次阴遁1局到阴遁9局、阳遁1局到阳遁9局；选了局数，五种盘式都按该局排。</p>"+
+  "<p><b>奇门分析</b>：头部信息、九宫盘图、综合判断（吉格凶格清单）、八宫速览、逐宫详细分析（门、星、神、状态、生克、格局条目）与附占速断，一应俱全。「导出文本」可把全部分析连同 ASCII 九宫盘图存成 txt。</p>"+
+  "<p><b>分类分析</b>：左侧共十二类——求财、婚姻、疾病、工作、考试、诉讼、天气、出行、行人、股票、彩票、开业，点哪个就弹出该分类的详细分析窗口，含用神取法、断法要点、结合当前盘面的针对性分析、结论、应期参考与注意事项，可复制；点「全盘」回到全盘分析。分类栏可上下滚动。</p>"+
+  "<p><b>真太阳时</b>：北京时间以东经 120° 为准。开启「真太阳时校正」（选项菜单或设置弹窗）后，软件按所选地点经度加时差方程校正时辰再排盘，分析头部会注明校正分钟数与校正后时间。地点越偏西校正越多，临近时辰交界时可能换时柱；不确定就关掉，按北京时间排。</p>"+
+  "<p><b>预测师落款</b>：「选项→设置」弹窗里有「落款设置」：填预测师姓名、联系电话，勾选开启落款，分析与分类文本末尾、导出/复制的文本、打印版末尾都会自动附上分隔线与落款。默认关闭、姓名电话为空，内容只保存在本机浏览器；恢复默认设置会一并清空落款。</p>"+
+  "<p><b>快捷键</b>：在底部输入框或下拉框里按回车，直接按当前输入排盘；弹窗打开时按 Esc 关闭弹窗。打印在电脑浏览器按 Ctrl+P，只印分析或盘面正文。</p>"+
+  "<p><b>奇门盘面</b>：九宫盘面，红框值符、蓝框值使，红色标签吉格、绿色标签凶格。</p>"+
+  "<p><b>奇门选择</b>：底部切换为开始/结束时间。点「查找」在弹窗里设定神、星、天盘干、门、地盘干的落宫（填宫位数，0 为不用），选定吉格、去除凶格，确定后按时辰逐盘筛选，点结果即可载入那一盘。点「出行密诀」看当前时间的宜往方向与方位数字。</p>"+
+  "<p><b>辅助工具</b>：「万年历」弹窗选日期（带农历与节气标注，可一键回当前时间，含节气换月开关）；「经纬度设置」按省份→城市选择或手动填经纬度，可开启真太阳时校正。</p>"+
+  "<p><b>选项与设置</b>：「选项」菜单或「设置」弹窗里可调：深色模式（也可点顶部太阳/月亮图标，或跟随系统）、字号滑杆 12–24px、字体（黑体/宋体/楷体/仿宋/等宽）、行距、字重加粗、分析详细/简洁、节气换月、真太阳时校正、晚子时处理、空亡马星标注、排盘后自动保存记录、默认盘式、默认地点、恢复默认设置。全部即时生效并记住。</p>"+
+  "<p><b>自定义盘</b>：排盘上方「自定义盘」弹窗可选类别、盘式、手工定局，还可指定值符星、值使门、值符落宫、值使落宫（默认按时间排），指定后其余门星神按转盘布，分析头部注明自定义内容；点底部「排盘」恢复正常排盘。</p>"+
+  "<p><b>记录</b>：左侧「保存当前」存入求测人列表，记录保存在本机浏览器中，关掉重开还在；也可导出/导入记录文件备份。</p>"+
+  "<p>年柱以立春为界，月柱默认以节气为界（可在选项里改农历换月）。时间按北京时间计，开启真太阳时后按经度校正。奇门选择查找以时家奇门逐时辰筛选为主。断语仅供传统文化参考。</p>";
+var ABOUT_HTML="<p><b>奇门遁甲排盘</b></p><p>时家、日家、月家、年家、飞宫小奇门五种盘式，手工定局（空白自动、阴遁1–9局、阳遁1–9局），全国省份→地级市→区县三级地点选择与经纬度真太阳时校正、深色模式与字体自由调节，含全盘详细分析（逐宫实战提示）、十二类分类分析（求财/婚姻/疾病/工作/考试/诉讼/天气/出行/行人/股票/彩票/开业）与自定义盘弹窗、预测师落款、九宫盘面、奇门选择查找、出行密诀与万年历。</p>"+
+  "<p>无年份限制（1900–2100），无注册，单文件离线可用。</p>";
+function setDefaultPlace(){
+  settings.defPlace={province:settings.province,city:settings.city,district:settings.district,
+    place:settings.place,lon:settings.lon,lat:settings.lat,coordLevel:settings.coordLevel};
+  saveLocal();toast("已把「"+settings.place+"」设为默认地点，下次打开自动用它");
+}
+function resetSettings(){
+  var keepPlace=null;
+  settings=defaultSettings();
+  saveLocal();applySettings();
+  $("inStyle").value=settings.defaultStyle;
+  doPai();toast("已恢复默认设置");
+}
+function openSettings(){
+  function row(label,inner){return '<div class="setrow"><span class="sl">'+label+"</span>"+inner+"</div>"}
+  function chk(id,on,text){return '<label><input type="checkbox" id="'+id+'"'+(on?" checked":"")+"> "+text+"</label>"}
+  var fontOpts=Object.keys(FONT_NAMES).map(function(k){
+    return '<option value="'+k+'"'+(k===settings.fontFamily?" selected":"")+">"+FONT_NAMES[k]+"</option>"}).join("");
+  var styleOpts=Object.keys(STYLE_NAME).map(function(k){
+    return '<option value="'+k+'"'+(k===settings.defaultStyle?" selected":"")+">"+STYLE_NAME[k]+"</option>"}).join("");
+  var html=
+    '<div class="sethead">外观</div>'+
+    row("深色模式",
+      '<select id="setTheme">'+
+      '<option value="system"'+(settings.theme==="system"?" selected":"")+'>跟随系统</option>'+
+      '<option value="light"'+(settings.theme==="light"?" selected":"")+'>浅色</option>'+
+      '<option value="dark"'+(settings.theme==="dark"?" selected":"")+'>深色</option></select>'+
+      '<span class="snote">顶部太阳/月亮图标也可一键切换</span>')+
+    '<div class="sethead">字体</div>'+
+    row("字号",
+      '<input type="range" id="setFontPx" min="12" max="24" step="1" value="'+settings.fontSizePx+'">'+
+      '<b id="setFontPxVal">'+settings.fontSizePx+'px</b>'+
+      '<button class="btn" data-px="13">小</button><button class="btn" data-px="15">中</button>'+
+      '<button class="btn" data-px="18">大</button><button class="btn" data-px="21">特大</button>')+
+    row("字体",'<select id="setFontFamily">'+fontOpts+'</select>'+
+      '<span class="snote">本机系统字体，不用联网</span>')+
+    row("行距",
+      '<input type="range" id="setLineHeight" min="1.5" max="2.4" step="0.05" value="'+settings.lineHeight+'">'+
+      '<b id="setLineHeightVal">'+(+settings.lineHeight).toFixed(2)+'</b>'+
+      '<span class="snote">左紧凑、右宽松</span>')+
+    row("字重",chk("setFontBold",settings.fontBold,"分析文字加粗"))+
+    '<div class="fontpreview" id="fontPreview">预览：值符天蓬落坎一宫，生门临艮八宫，宜向东北方求财。奇门遁甲排盘分析 1234567890</div>'+
+    '<div class="sethead">排盘</div>'+
+    row("分析详细程度",
+      '<select id="setDetail"><option value="1"'+(settings.detail?" selected":"")+'>详细</option>'+
+      '<option value="0"'+(!settings.detail?" selected":"")+'>简洁</option></select>')+
+    row("节气换月",chk("setJieqi",settings.jieqiMonth,"月柱按节气交接换月（不勾按农历月）"))+
+    row("真太阳时校正",chk("setSolar",settings.solarTime,"按地点经度校正时辰"))+
+    row("晚子时处理",
+      '<select id="setLateZi"><option value="1"'+(settings.lateZi?" selected":"")+'>23点后算次日</option>'+
+      '<option value="0"'+(!settings.lateZi?" selected":"")+'>23点后算当日</option></select>')+
+    row("显示标注",chk("setMarks",settings.showMarks,"盘面显示空亡/马星标注"))+
+    row("自动保存记录",chk("setAutoSave",settings.autoSave,"排盘后自动存入左侧记录"))+
+    row("默认盘式",'<select id="setDefaultStyle">'+styleOpts+'</select>'+
+      '<span class="snote">下次打开软件时用这个盘式</span>')+
+    row("默认地点",'<b>'+esc(settings.defPlace?settings.defPlace.place:"（未设置）")+'</b>'+
+      '<button class="btn" id="setDefPlace">把当前地点（'+esc(settings.place)+'）设为默认</button>')+
+    '<div class="sethead">落款设置</div>'+
+    row("预测师落款",chk("setSigOn",settings.signatureOn,"开启落款")+
+      '<span class="snote">开启后，分析与分类文本末尾、导出/复制文本、打印版末尾自动附上落款</span>')+
+    row("预测师姓名",'<input type="text" id="setSignerName" placeholder="如：张老师" value="'+
+      esc(settings.signerName||"")+'">')+
+    row("联系电话",'<input type="tel" id="setSignerPhone" placeholder="如：13800000000" value="'+
+      esc(settings.signerPhone||"")+'">'+
+      '<span class="snote">姓名与电话都为空时不显示落款；保存在本机浏览器</span>')+
+    row("恢复默认",'<button class="btn" id="setReset">恢复默认设置</button>'+
+      '<span class="snote">字体、深色、盘式、地点、落款等全部重置，记录保留</span>');
+  openModal("设置",html,[{label:"关闭",primary:true,fn:closeModal}],true);
+  function preview(){
+    var pv=$("fontPreview");
+    pv.style.fontSize=settings.fontSizePx+"px";
+    pv.style.fontFamily=FONT_STACKS[settings.fontFamily]||FONT_STACKS.hei;
+    pv.style.lineHeight=settings.lineHeight;
+    pv.style.fontWeight=settings.fontBold?"700":"400";
+  }
+  preview();
+  $("setTheme").addEventListener("change",function(){
+    settings.theme=this.value;saveLocal();applyTheme();});
+  $("setFontPx").addEventListener("input",function(){
+    settings.fontSizePx=+this.value;$("setFontPxVal").textContent=this.value+"px";
+    saveLocal();applyFont();preview();});
+  document.querySelectorAll("#mbody [data-px]").forEach(function(b){
+    b.addEventListener("click",function(){
+      settings.fontSizePx=+b.dataset.px;
+      $("setFontPx").value=settings.fontSizePx;
+      $("setFontPxVal").textContent=settings.fontSizePx+"px";
+      saveLocal();applyFont();preview();});
+  });
+  $("setFontFamily").addEventListener("change",function(){
+    settings.fontFamily=this.value;saveLocal();applyFont();preview();});
+  $("setLineHeight").addEventListener("input",function(){
+    settings.lineHeight=+this.value;
+    $("setLineHeightVal").textContent=(+this.value).toFixed(2);
+    saveLocal();applyFont();preview();});
+  $("setFontBold").addEventListener("change",function(){
+    settings.fontBold=this.checked;saveLocal();applyFont();preview();});
+  $("setDetail").addEventListener("change",function(){
+    settings.detail=this.value==="1";saveLocal();applySettings();render();});
+  $("setJieqi").addEventListener("change",function(){
+    settings.jieqiMonth=this.checked;saveLocal();applySettings();doPai();});
+  $("setSolar").addEventListener("change",function(){
+    settings.solarTime=this.checked;saveLocal();applySettings();doPai();});
+  $("setLateZi").addEventListener("change",function(){
+    settings.lateZi=this.value==="1";saveLocal();applySettings();doPai();});
+  $("setMarks").addEventListener("change",function(){
+    settings.showMarks=this.checked;saveLocal();render();});
+  $("setAutoSave").addEventListener("change",function(){
+    settings.autoSave=this.checked;saveLocal();
+    toast(this.checked?"排盘后将自动保存记录":"已关闭自动保存记录");});
+  $("setDefaultStyle").addEventListener("change",function(){
+    settings.defaultStyle=this.value;saveLocal();
+    toast("默认盘式已设为"+STYLE_NAME[this.value]+"，下次打开生效");});
+  $("setDefPlace").addEventListener("click",function(){setDefaultPlace();openSettings()});
+  $("setReset").addEventListener("click",function(){resetSettings();openSettings()});
+  $("setSigOn").addEventListener("change",function(){
+    settings.signatureOn=this.checked;saveLocal();render();
+    toast(this.checked?"落款已开启，分析末尾将附上预测师落款":"落款已关闭")});
+  $("setSignerName").addEventListener("input",function(){
+    settings.signerName=this.value;saveLocal();render()});
+  $("setSignerPhone").addEventListener("input",function(){
+    settings.signerPhone=this.value;saveLocal();render()});
+}
+var MENU_ICONS={
+  folder:svgIcon('<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>'),
+  wrench:svgIcon('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 8-8l-3.8 3.8z"/>'),
+  sliders:svgIcon('<path d="M3 6h9M16.5 6H21M3 12h3M10.5 12H21M3 18h11M18.5 18H21"/><circle cx="14.2" cy="6" r="2.1"/><circle cx="8.2" cy="12" r="2.1"/><circle cx="16.2" cy="18" r="2.1"/>'),
+  help:svgIcon('<circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.7.8c0 1.9-2.9 2.4-2.9 4"/><path d="M12 17.4h.01"/>'),
+  filePlus:svgIcon('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15h6"/>'),
+  save:svgIcon('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),
+  download:svgIcon('<path d="M12 3v11M7 9.5l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
+  exportBox:svgIcon('<path d="M12 14V3M7.5 7L12 2.5 16.5 7"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>'),
+  upload:svgIcon('<path d="M12 15V4M7 8.5l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
+  printer:svgIcon('<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/>'),
+  pin:svgIcon('<path d="M20 10.2c0 5.8-8 11.8-8 11.8S4 16 4 10.2a8 8 0 0 1 16 0z"/><circle cx="12" cy="10.2" r="3"/>'),
+  calendar:svgIcon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  gear:svgIcon('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'),
+  moon:svgIcon('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'),
+  monitor:svgIcon('<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4"/>'),
+  sprout:svgIcon('<path d="M12 21v-7.5"/><path d="M12 13.5C12 9.5 9 6.5 4.5 6.5c0 4.5 3 7 7.5 7z"/><path d="M12 11.5c0-4 3-6.5 7.5-6.5 0 4.5-3 6.5-7.5 6.5z"/>'),
+  sun:svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/>'),
+  tag:svgIcon('<path d="M12.6 2.8H3.5a.7.7 0 0 0-.7.7v9.1c0 .2.1.4.2.5l8.7 8.7a1.7 1.7 0 0 0 2.4 0l7.1-7.1a1.7 1.7 0 0 0 0-2.4l-8.7-8.7a.7.7 0 0 0-.5-.2z"/><circle cx="7.5" cy="7.5" r="1.2"/>'),
+  clock:svgIcon('<circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.2l3.4 2"/>'),
+  bookmark:svgIcon('<path d="M6.5 3.5h11V21L12 16.8 6.5 21z"/><path d="M9.3 10.2l1.9 1.9 3.5-3.9"/>'),
+  listDetail:svgIcon('<path d="M8.5 6H21M8.5 12H21M8.5 18H21"/><path d="M3.8 6h.01M3.8 12h.01M3.8 18h.01"/>'),
+  listSimple:svgIcon('<path d="M8.5 7H21M8.5 17H21"/><path d="M3.8 7h.01M3.8 17h.01"/>'),
+  type:svgIcon('<path d="M5 6.5V4h14v2.5M12 4v16M9 20h6"/>'),
+  sunrise:svgIcon('<path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 5.5V3M4.8 9.8L3.2 8.2M19.2 9.8l1.6-1.6M2.5 21h19M2.5 18h2M19.5 18h2"/>'),
+  moonStar:svgIcon('<path d="M18.5 15.5A7.5 7.5 0 1 1 8.5 5.5a6.2 6.2 0 0 0 10 10z"/><path d="M18.8 3.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
+  calYear:svgIcon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/>'),
+  compass:svgIcon('<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/>'),
+  home:svgIcon('<path d="M3.5 10.5L12 3l8.5 7.5"/><path d="M5.5 9.3V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.3"/><path d="M9.8 21v-6h4.4v6"/>'),
+  reset:svgIcon('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>'),
+  book:svgIcon('<path d="M12 6.2C10 4.7 7.5 4.2 4 4.2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 6.2v14"/>'),
+  info:svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11.2V16M12 7.8h.01"/>')
+};
+function menuItemHTML(it){
+  return '<span class="ck">'+(it.check&&it.check()?"✓":"")+"</span>"+
+    (MENU_ICONS[it.icon]||"")+"<span>"+esc(it.label)+"</span>";
+}
+var MENUS_REF=null;
+function refreshMenuChecks(){
+  if(MENUS_REF&&$("menubar"))buildMenusRefresh($("menubar"),MENUS_REF);
+}
+function buildMenus(){
+  var MENUS=[
+    {label:"文件(F)",icon:"folder",items:[
+      {label:"新建排盘",icon:"filePlus",fn:function(){$("inName").value="";$("inThing").value="";$("inManual").value="";state.customParams=null;setNow();state.tab="analysis";syncTabs();doPai()}},
+      {label:"保存到记录",icon:"save",fn:saveRecord},
+      {label:"导出分析文本",icon:"download",fn:exportText},
+      {sep:true},
+      {label:"导出记录文件",icon:"exportBox",fn:function(){
+        if(!state.records.length){toast("暂无记录可导出");return}
+        download("奇门排盘记录.json",JSON.stringify(state.records,null,2),"application/json");
+        toast("记录文件已导出")}},
+      {label:"导入记录文件",icon:"upload",fn:function(){$("fileImport").click()}},
+      {sep:true},
+      {label:"打印…",icon:"printer",fn:function(){openModal("打印",
+        "<p>打印版式只保留当前分析（或盘面）正文，菜单、记录栏和底部按钮不会印出来，深色模式下打印也会自动变白底黑字。</p>"+
+        "<p>在电脑浏览器里按 Ctrl+P（或浏览器菜单里的「打印」）即可打印当前分析或盘面。</p>"+
+        "<p>也可以点「导出文本」存成 txt 文件再打印。</p>")}}
+    ]},
+    {label:"辅助工具(T)",icon:"wrench",items:[
+      {label:"经纬度设置",icon:"pin",fn:openGeo},
+      {label:"万年历",icon:"calendar",fn:openCalendar}
+    ]},
+    {label:"选项(O)",icon:"sliders",items:[
+      {label:"设置…（字体/深色/排盘）",icon:"gear",fn:openSettings},
+      {label:"深色模式",icon:"moon",check:function(){return resolvedTheme()==="dark"},
+        fn:function(){settings.theme=resolvedTheme()==="dark"?"light":"dark";
+          saveLocal();applyTheme()}},
+      {label:"深色模式跟随系统",icon:"monitor",check:function(){return settings.theme==="system"},
+        fn:function(){settings.theme=settings.theme==="system"?(resolvedTheme()==="dark"?"dark":"light"):"system";
+          saveLocal();applyTheme()}},
+      {sep:true},
+      {label:"节气换月",icon:"sprout",check:function(){return settings.jieqiMonth},
+        fn:function(){settings.jieqiMonth=!settings.jieqiMonth;saveLocal();applySettings();doPai()}},
+      {label:"真太阳时校正",icon:"sun",check:function(){return settings.solarTime},
+        fn:function(){settings.solarTime=!settings.solarTime;saveLocal();applySettings();doPai();
+          toast(settings.solarTime?"真太阳时校正已开启（"+settings.place+" "+settings.lon+"°E）":"真太阳时校正已关闭")}},
+      {label:"显示空亡/马星标注",icon:"tag",check:function(){return settings.showMarks},
+        fn:function(){settings.showMarks=!settings.showMarks;saveLocal();render()}},
+      {label:"晚子时：23点后算次日",icon:"clock",check:function(){return settings.lateZi},
+        fn:function(){settings.lateZi=!settings.lateZi;saveLocal();applySettings();doPai()}},
+      {label:"排盘后自动保存记录",icon:"bookmark",check:function(){return settings.autoSave},
+        fn:function(){settings.autoSave=!settings.autoSave;saveLocal();
+          toast(settings.autoSave?"排盘后将自动保存记录":"已关闭自动保存记录")}},
+      {sep:true},
+      {label:"分析详细程度：详细",icon:"listDetail",check:function(){return settings.detail},
+        fn:function(){settings.detail=true;saveLocal();applySettings();render()}},
+      {label:"分析详细程度：简洁",icon:"listSimple",check:function(){return !settings.detail},
+        fn:function(){settings.detail=false;saveLocal();applySettings();render()}},
+      {label:"字体设置…（字号/字体/行距）",icon:"type",fn:openSettings},
+      {sep:true},
+      {label:"默认盘式：时家奇门",icon:"clock",check:function(){return settings.defaultStyle==="shi"},
+        fn:function(){settings.defaultStyle="shi";saveLocal();toast("默认盘式：时家奇门，下次打开生效")}},
+      {label:"默认盘式：日家奇门",icon:"sunrise",check:function(){return settings.defaultStyle==="ri"},
+        fn:function(){settings.defaultStyle="ri";saveLocal();toast("默认盘式：日家奇门，下次打开生效")}},
+      {label:"默认盘式：月家奇门",icon:"moonStar",check:function(){return settings.defaultStyle==="yue"},
+        fn:function(){settings.defaultStyle="yue";saveLocal();toast("默认盘式：月家奇门，下次打开生效")}},
+      {label:"默认盘式：年家奇门",icon:"calYear",check:function(){return settings.defaultStyle==="nian"},
+        fn:function(){settings.defaultStyle="nian";saveLocal();toast("默认盘式：年家奇门，下次打开生效")}},
+      {label:"默认盘式：飞宫小奇门",icon:"compass",check:function(){return settings.defaultStyle==="fei"},
+        fn:function(){settings.defaultStyle="fei";saveLocal();toast("默认盘式：飞宫小奇门，下次打开生效")}},
+      {label:"把当前地点设为默认地点",icon:"home",fn:setDefaultPlace},
+      {sep:true},
+      {label:"恢复默认设置",icon:"reset",fn:resetSettings}
+    ]},
+    {label:"帮助(H)",icon:"help",items:[
+      {label:"使用帮助",icon:"book",fn:function(){openModal("使用帮助",HELP_HTML,null,true)}},
+      {label:"关于",icon:"info",fn:function(){openModal("关于",ABOUT_HTML)}}
+    ]}
+  ];
+  var bar=$("menubar");
+  MENUS_REF=MENUS;
+  MENUS.forEach(function(menu){
+    var wrap=document.createElement("div");wrap.className="menu";
+    var btn=document.createElement("button");btn.innerHTML=(MENU_ICONS[menu.icon]||"")+"<span>"+esc(menu.label)+"</span>";
+    var dd=document.createElement("div");dd.className="dropdown";
+    menu.items.forEach(function(it){
+      if(it.sep){dd.appendChild(document.createElement("hr"));return}
+      var b=document.createElement("button");
+      b.innerHTML=menuItemHTML(it);
+      b.addEventListener("click",function(){
+        wrap.classList.remove("open");it.fn();
+        dd.querySelectorAll("button").forEach(function(bb,i){});
+        buildMenusRefresh(bar,MENUS);
+      });
+      dd.appendChild(b);
+    });
+    btn.addEventListener("click",function(e){
+      e.stopPropagation();
+      var was=wrap.classList.contains("open");
+      bar.querySelectorAll(".menu").forEach(function(x){x.classList.remove("open")});
+      if(!was)wrap.classList.add("open");
+    });
+    wrap.appendChild(btn);wrap.appendChild(dd);bar.appendChild(wrap);
+  });
+  document.addEventListener("click",function(){
+    bar.querySelectorAll(".menu").forEach(function(x){x.classList.remove("open")});
+  });
+}
+function buildMenusRefresh(bar,MENUS){
+  var idx=0;
+  bar.querySelectorAll(".menu").forEach(function(wrap,mi){
+    var buttons=wrap.querySelectorAll(".dropdown button"),bi=0;
+    MENUS[mi].items.forEach(function(it){
+      if(it.sep)return;
+      var b=buttons[bi++];
+      if(b)b.innerHTML=menuItemHTML(it);
+    });
+  });
+}
+/* ---- 初始化 ---- */
+loadLocal();
+initControls();
+buildMenus();
+if(STYLE_NAME[settings.defaultStyle])$("inStyle").value=settings.defaultStyle;
+setNow();
+setSelectRange();
+applySettings();
+renderRecords();
+$("btnPai").addEventListener("click",function(){state.customParams=null;doPai()});
+$("btnNow").addEventListener("click",function(){setNow();doPai()});
+$("btnCopy").addEventListener("click",function(){
+  if(state.ctx)copyTextOf(linesToText(currentLines(),state.ctx))});
+$("btnExport").addEventListener("click",exportText);
+$("btnSaveRec").addEventListener("click",saveRecord);
+$("btnSaveRec2").addEventListener("click",saveRecord);
+$("btnCustom").addEventListener("click",openCustom);
+$("inStyle").addEventListener("change",doPai);
+$("inManual").addEventListener("change",doPai);
+function onPlacePick(){
+  var prov=$("inProv").value,city=$("inCity").value,dist=$("inDist").value||"";
+  applyPlaceSelection(prov,city,dist);
+  saveLocal();applySettings();doPai();
+  var dc=DISTRICT_COORDS[prov+"|"+city+"|"+dist];
+  toast("地点已选："+settings.place+"（"+settings.lon+"°E，"+settings.lat+"°N"+
+    (dist&&!dc?"，区县坐标用市级坐标":"")+"）");
+}
+$("inProv").addEventListener("change",function(){
+  fillCitySelect($("inCity"),this.value,"");
+  fillDistSelect($("inDist"),this.value,$("inCity").value,
+    this.value==="江西省"&&$("inCity").value==="赣州市"?"龙南市":"");
+  onPlacePick();
+});
+$("inCity").addEventListener("change",function(){
+  fillDistSelect($("inDist"),$("inProv").value,this.value,
+    $("inProv").value==="江西省"&&this.value==="赣州市"?"龙南市":"");
+  onPlacePick();
+});
+$("inDist").addEventListener("change",onPlacePick);
+$("btnTheme").addEventListener("click",function(){
+  settings.theme=resolvedTheme()==="dark"?"light":"dark";
+  saveLocal();applyTheme();
+  toast(settings.theme==="dark"?"已切换深色模式":"已切换浅色模式");
+});
+if(window.matchMedia){
+  var mq=matchMedia("(prefers-color-scheme: dark)");
+  var mqFn=function(){if(settings.theme==="system")applyTheme()};
+  if(mq.addEventListener)mq.addEventListener("change",mqFn);
+  else if(mq.addListener)mq.addListener(mqFn);
+}
+$("inPlace").addEventListener("change",function(){
+  settings.place=this.value.trim()||"未知地";saveLocal();applySettings()});
+$("btnDelRec").addEventListener("click",deleteRecord);
+$("tabAnalysis").addEventListener("click",function(){state.tab="analysis";syncTabs();render()});
+$("tabBoard").addEventListener("click",function(){state.tab="board";syncTabs();render()});
+$("tabSelect").addEventListener("click",function(){state.tab="select";syncTabs();render()});
+$("btnFind").addEventListener("click",openFind);
+$("btnMijue").addEventListener("click",showMijue);
+$("mclose").addEventListener("click",closeModal);
+$("modalbg").addEventListener("click",function(e){if(e.target===this)closeModal()});
+$("fileImport").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var arr=JSON.parse(reader.result);
+      if(!Array.isArray(arr))throw new Error("bad");
+      var valid=arr.filter(function(r){return r&&isFinite(+r.y)&&isFinite(+r.m)&&isFinite(+r.d)})
+        .map(function(r){return{y:+r.y,m:+r.m,d:+r.d,hh:+r.hh||0,mm:+r.mm||0,
+          cal:r.cal==="lunar"?"lunar":"solar",leap:!!r.leap,
+          name:String(r.name||""),thing:String(r.thing||""),
+          place:String(r.place||""),manual:String(r.manual||""),
+          style:STYLE_NAME[r.style]?r.style:"shi",
+          province:String(r.province||""),city:String(r.city||""),
+          district:String(r.district||""),coordLevel:String(r.coordLevel||"city"),
+          custom:(r.custom&&typeof r.custom==="object")?r.custom:null,
+          lon:+r.lon||0,lat:+r.lat||0}});
+      state.records=valid.concat(state.records);
+      state.selRecord=-1;renderRecords();saveLocal();
+      toast("已导入 "+valid.length+" 条记录");
+    }catch(e){toast("记录文件读不出来，请确认是导出的记录文件")}
+  };
+  reader.readAsText(f);this.value="";
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&/INPUT|SELECT/.test(document.activeElement.tagName)&&
+     !$("modalbg").classList.contains("show"))doPai();
+  if(e.key==="Escape")closeModal();
+});
+syncTabs();
+doPai();
+state.booted=true;
+</script>
+</body>
+</html>
