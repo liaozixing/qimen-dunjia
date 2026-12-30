@@ -372,7 +372,7 @@ document.documentElement.dataset.theme=_th;}catch(e){document.documentElement.da
       <label>地点 <select id="inProv" class="wprov" aria-label="省份"></select></label>
       <label><select id="inCity" class="wcity" aria-label="地级市"></select></label>
       <label><select id="inDist" class="wdist" aria-label="区县"></select></label>
-      <label><input type="text" id="inPlace" class="wplace" value="江西省-赣州市-龙南市" aria-label="地点名"></label>
+      <label><input type="text" id="inPlace" class="wplace" value="北京市-北京市-东城区" aria-label="地点名"></label>
       <button class="btn" id="btnNow">当前时间</button>
       <button class="btn" id="btnCopy">复制分析</button>
       <button class="btn" id="btnExport">导出文本</button>
@@ -1579,8 +1579,8 @@ function applyPlaceSelection(prov,city,dist){
   settings.place=placeLabel(prov,city,dist);
 }
 function defaultSettings(){
-  return{jieqiMonth:true,solarTime:false,lon:114.79,lat:24.91,
-    place:"江西省-赣州市-龙南市",province:"江西省",city:"赣州市",district:"龙南市",
+  return{jieqiMonth:true,solarTime:false,lon:116.40,lat:39.90,
+    place:"北京市-北京市-东城区",province:"北京市",city:"北京市",district:"东城区",
     coordLevel:"district",
     showMarks:true,detail:true,lateZi:true,
     theme:"system",fontSizePx:15,fontFamily:"hei",lineHeight:1.95,fontBold:false,
@@ -1620,7 +1620,7 @@ function loadLocal(){
     }
   }catch(e){}
 }
-/* 旧版两级地点迁移到三级：如 江西省-龙南市 → 江西省-赣州市-龙南市 */
+/* 旧版两级地点迁移到三级 */
 function migratePlace(){
   var prov=settings.province,city=settings.city;
   if(!prov||!city)return;
@@ -2184,7 +2184,7 @@ function openGeo(){
     '<label>真太阳时</label><label style="color:var(--ink)"><input type="checkbox" id="geoSolar"'+
       (settings.solarTime?" checked":"")+'> 开启校正（按经度差每度4分钟 + 时差方程）</label>'+
     "</div>"+
-    '<p style="color:var(--muted)">先选省份、再选地级市、再选区/县/县级市（如江西省-赣州市-龙南市），地点名与经纬度自动填好；有区县坐标的用区县坐标，没有的用所属地级市坐标。也可以手动改地点名和经纬度。北京时间以东经120°为准，地点越靠西真太阳时越晚：如江西省-赣州市-龙南市（114.79°E）约比北京时间慢21分钟左右。开启真太阳时后排盘按校正后时间计算，分析头部会注明校正分钟数。纬度仅作记录，不参与时辰校正。</p>';
+    '<p style="color:var(--muted)">先选省份、再选地级市、再选区/县/县级市（如北京市-北京市-东城区），地点名与经纬度自动填好；有区县坐标的用区县坐标，没有的用所属地级市坐标。也可以手动改地点名和经纬度。北京时间以东经120°为准，地点越靠西真太阳时越晚：如北京市（116.40°E）约比北京时间慢14分钟左右。开启真太阳时后排盘按校正后时间计算，分析头部会注明校正分钟数。纬度仅作记录，不参与时辰校正。</p>';
   openModal("经纬度设置",html,[
     {label:"取消",fn:closeModal},
     {label:"确定",primary:true,fn:function(){
@@ -2438,7 +2438,7 @@ function renderSelect(){
 /* ---- 菜单 ---- */
 var HELP_HTML=
   "<p><b>排盘</b>：底部填年、月、日、时、分，选公历或农历（农历闰月勾选「农历闰月」），填姓名与占问事宜，选盘式，点「排盘」。打开页面自动按当前时间排一盘。排盘按钮上方有「保存记录」与「自定义盘」：自定义盘弹窗选类别（经营求财、婚姻恋爱、疾病预测、预测工作、求学考试、官司诉讼、天时气象、出行远行、行人归期、股票行情、彩票偏财、开业开张、综合分析）点「查看」出该类别分析。</p>"+
-  "<p><b>地点</b>：底部地点三级选择，省份→地级市→区/县/县级市（如江西省→赣州市→龙南市），全国区县名单齐全，地点名与经纬度自动填好（有区县坐标用区县坐标，没有用市级坐标），真太阳时校正随之生效；选「未知地」则不带地点。经纬度设置弹窗里是同一套三级选择，也可手动改经纬度。</p>"+
+  "<p><b>地点</b>：底部地点三级选择，省份→地级市→区/县/县级市（如北京市→北京市→东城区），全国区县名单齐全，地点名与经纬度自动填好（有区县坐标用区县坐标，没有用市级坐标），真太阳时校正随之生效；选「未知地」则不带地点。经纬度设置弹窗里是同一套三级选择，也可手动改经纬度。</p>"+
   "<p><b>五种盘式</b>：时家奇门（转盘拆补法）；日家奇门（二至分阴阳、六十日一元，阳遁一七四、阴遁九三六，值符随日干、值使随日支）；月家奇门（阴遁，甲己年四孟上元阴一、四仲中元阴七、四季下元阴四，一元五年，值符随月干、值使随月支）；年家奇门（阴遁，六十年一元，上元阴一、中元阴四、下元阴七，值符随年干、值使随年支）；飞宫小奇门（飞盘式，九星飞宫入中五、八门飞布、九神飞布）。分析头部注明盘式与定局依据。</p>"+
   "<p><b>手工定局</b>：下拉第一项空白为自动定局，其后依次阴遁1局到阴遁9局、阳遁1局到阳遁9局；选了局数，五种盘式都按该局排。</p>"+
   "<p><b>奇门分析</b>：头部信息、九宫盘图、综合判断（吉格凶格清单）、八宫速览、逐宫详细分析（门、星、神、状态、生克、格局条目）与附占速断，一应俱全。「导出文本」可把全部分析连同 ASCII 九宫盘图存成 txt。</p>"+
@@ -2516,7 +2516,7 @@ function openSettings(){
       '<span class="snote">开启后，分析与分类文本末尾、导出/复制文本、打印版末尾自动附上落款</span>')+
     row("预测师姓名",'<input type="text" id="setSignerName" placeholder="如：张老师" value="'+
       esc(settings.signerName||"")+'">')+
-    row("联系电话",'<input type="tel" id="setSignerPhone" placeholder="如：13800000000" value="'+
+    row("联系电话",'<input type="tel" id="setSignerPhone" placeholder="选填" value="'+
       esc(settings.signerPhone||"")+'">'+
       '<span class="snote">姓名与电话都为空时不显示落款；保存在本机浏览器</span>')+
     row("恢复默认",'<button class="btn" id="setReset">恢复默认设置</button>'+
